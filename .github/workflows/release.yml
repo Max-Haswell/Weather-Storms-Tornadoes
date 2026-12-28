@@ -47,6 +47,18 @@ jobs:
           sed -i 's|http://files.minecraftforge.net/maven|https://maven.minecraftforge.net|g' CoroUtil/build.gradle
           sed -i 's|mavenCentral()|maven { url "https://repo1.maven.org/maven2" }|' CoroUtil/build.gradle
 
+      # ForgeGradle 1.2 downloads MC 1.7.10 from the retired
+      # http://s3.amazonaws.com/Minecraft.Download/... URLs (now 404).
+      # Mirror the same paths from Mojang's current piston endpoints and
+      # serve them locally under that hostname for the build.
+      - name: Mirror legacy Mojang downloads locally
+        run: |
+          python3 .github/scripts/mirror_mojang.py /tmp/mc-mirror
+          sudo sh -c 'echo "127.0.0.1 s3.amazonaws.com" >> /etc/hosts'
+          (cd /tmp/mc-mirror && sudo python3 -m http.server 80 > /tmp/mirror-server.log 2>&1 &)
+          sleep 2
+          curl -sf http://s3.amazonaws.com/Minecraft.Download/versions/1.7.10/1.7.10.json -o /dev/null && echo "local Mojang mirror is up"
+
       - name: Prepare build-log reporter
         run: |
           cat > /tmp/report.py <<'EOF'
