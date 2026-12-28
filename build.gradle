@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v1" // first release of this fork (was upstream 2.3.20)
+version = "v1.1" // this fork: v1 = first release, v1.1 = CoroUtil embedded
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 
@@ -40,11 +40,10 @@ dependencies {
     // for more info...
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-	//CoroUtil is a separate library by the same author and is NOT vendored in this repo.
-	//Build it first, then point coroutilDir at its compiled classes or a built jar, e.g.:
-	//  gradle build -PcoroutilDir=/path/to/CoroUtil/build/classes/main/
-	def coroutilDir = project.hasProperty('coroutilDir') ? project.property('coroutilDir') : "../forge-1.7.10-CoroUtil/build/classes/main/"
-	compile files(coroutilDir)
+	//CoroUtil is EMBEDDED: its 1.7.10 sources (Corosauce/CoroUtil master @ 1c98e58,
+	//v1.1.4 - packages CoroUtil, extendedrenderer, modconfig, CoroPets, build) are
+	//vendored under src/main/java, so no external CoroUtil jar/classpath is needed
+	//and the single shipped jar is self-contained. See README/"Embedded CoroUtil".
 }
 
 processResources

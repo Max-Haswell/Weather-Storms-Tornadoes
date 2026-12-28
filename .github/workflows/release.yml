@@ -1,7 +1,9 @@
 name: Build and publish release
 
-# Push a tag like v1 (or use "Run workflow" manually) to build a release jar.
+# Push a tag like v1.1 (or use "Run workflow" manually) to build a release jar.
 # Manual runs only build; the GitHub release is published for tag pushes.
+# CoroUtil sources are embedded in this repo (see README), so a single
+# Gradle build produces the complete weather2 jar - no separate CoroUtil build.
 on:
   push:
     tags:
@@ -15,17 +17,8 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout Weather2
+      - name: Checkout Weather2 (with embedded CoroUtil sources)
         uses: actions/checkout@v5
-
-      # CoroUtil's master branch is the frozen 1.7.10 line (version 1.1.4,
-      # Minecraft 1.7.10-10.13.0.1180) that this mod was built against.
-      - name: Checkout CoroUtil (1.7.10 line)
-        uses: actions/checkout@v5
-        with:
-          repository: Corosauce/CoroUtil
-          ref: 1c98e580981c968357e5cd1241410b9b13451270
-          path: CoroUtil
 
       - name: Set up JDK 8
         uses: actions/setup-java@v5
@@ -33,24 +26,18 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      # ForgeGradle 1.2 needs the Gradle 2.x era; neither project vendors a wrapper.
+      # ForgeGradle 1.2 needs the Gradle 2.x era; this project vendors no wrapper.
       - name: Install Gradle 2.7
         run: |
           curl -sL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-2.7-bin.zip
           unzip -q /tmp/gradle.zip -d /opt
           echo "/opt/gradle-2.7/bin" >> "$GITHUB_PATH"
 
-      # CoroUtil's 2017-era build.gradle uses plain-http repositories
-      # (Maven Central now requires https); point its copy at https in CI only.
-      - name: Use https repositories for the CoroUtil build
-        run: |
-          sed -i 's|http://files.minecraftforge.net/maven|https://maven.minecraftforge.net|g' CoroUtil/build.gradle
-          sed -i 's|mavenCentral()|maven { url "https://repo1.maven.org/maven2" }|' CoroUtil/build.gradle
-
       # ForgeGradle 1.2 downloads MC 1.7.10 from the retired
       # http://s3.amazonaws.com/Minecraft.Download/... URLs (now 404).
       # Mirror the same paths from Mojang's current piston endpoints and
       # serve them locally under that hostname for the build.
+      # (Still needed for Weather2's own ForgeGradle workspace setup.)
       - name: Mirror legacy Mojang downloads locally
         run: |
           python3 .github/scripts/mirror_mojang.py /tmp/mc-mirror
@@ -74,19 +61,10 @@ jobs:
               print('::error title=%s (part %d)::%s' % (title, i // 1500 + 1, chunk))
           EOF
 
-      - name: Build CoroUtil
-        working-directory: CoroUtil
+      - name: Build Weather2 (CoroUtil embedded)
         run: |
           set +e
-          gradle setupCIWorkspace build --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/coro-build.log"
-          code=${PIPESTATUS[0]}
-          if [ "$code" -ne 0 ]; then python3 /tmp/report.py "$GITHUB_WORKSPACE/coro-build.log" "CoroUtil-build-failed"; fi
-          exit $code
-
-      - name: Build Weather2
-        run: |
-          set +e
-          gradle setupCIWorkspace build --stacktrace -PcoroutilDir=$PWD/CoroUtil/build/classes/main/ 2>&1 | tee "$GITHUB_WORKSPACE/weather-build.log"
+          gradle setupCIWorkspace build --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/weather-build.log"
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then python3 /tmp/report.py "$GITHUB_WORKSPACE/weather-build.log" "Weather2-build-failed"; fi
           exit $code
@@ -100,7 +78,6 @@ jobs:
         with:
           name: build-logs
           path: |
-            coro-build.log
             weather-build.log
           if-no-files-found: ignore
 

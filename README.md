@@ -14,21 +14,16 @@ Requirements
 ------------
 - Minecraft **1.7.10**, Forge **10.13.0.1180** or newer (1.7.10 family)
 - Java 7/8 (ForgeGradle 1.2 era toolchain; modern JDKs cannot run this build)
-- [CoroUtil](https://github.com/Corosauce/CoroUtil) — the author's companion library, required at compile time and runtime
+- CoroUtil is **embedded** in this mod since v1.1 (see below) — no separate CoroUtil jar needed
 
 Building
 --------
-CoroUtil is a separate project and is not vendored in this repository. Build it first, then
-point `coroutilDir` at its compiled classes (or a jar built from it):
+CoroUtil sources are embedded (see next section), so a single build produces the complete jar.
+No Gradle wrapper is included; use a Gradle 2.x compatible with ForgeGradle 1.2 and JDK 8:
 
 ```
-git clone <CoroUtil repo> ../forge-1.7.10-CoroUtil   # default expected sibling layout, or use -PcoroutilDir=
-gradle build                                          # no Gradle wrapper is included; use a Gradle 2.x compatible with ForgeGradle 1.2
-# or: gradle build -PcoroutilDir=/path/to/CoroUtil/build/classes/main/
+gradle setupCIWorkspace build
 ```
-
-The default sibling layout (`../forge-1.7.10-CoroUtil/build/classes/main/`) matches the
-original author's local setup; `-PcoroutilDir=...` overrides it for CI/other machines.
 
 Usage
 -----
@@ -43,10 +38,28 @@ Usage
   `parLocation` argument is currently ignored, wind is simulated per-dimension), plus IMC
   messages `weather.storms`, `weather.lightning`, `weather.wind` sent by the server.
 
+Embedded CoroUtil
+-----------------
+Since v1.1 the sources of [CoroUtil](https://github.com/Corosauce/CoroUtil/tree/master)
+(the 1.7.10 line: branch `master` @ `1c98e58`, v1.1.4) are vendored into this repository
+under `src/main/java` (packages `CoroUtil`, `extendedrenderer`, `modconfig`, `CoroPets`,
+`build`) together with its `assets/*` resources, and `mcmod.info` carries both the
+`weather2` and `coroutil` entries. Rationale: ForgeGradle compiles and reobfuscates
+everything in one pass, so the shipped jar contains SRG-named classes throughout —
+merging a prebuilt CoroUtil jar instead would mix deobfuscated names in and break at runtime.
+
+Notes:
+- The embedded code registers the same nested mods as a standalone CoroUtil install
+  (`CoroAI`, `ExtendedRenderer`, `ConfigMod`, `CoroPets`, `BuildMod`). If you also have a
+  standalone CoroUtil jar in `mods/`, remove it to avoid duplicate registrations.
+- Other Corosauce mods that look for CoroUtil should find the embedded copy in this jar.
+- Updates to CoroUtil: re-copy the pinned upstream tree over the vendored packages
+  and re-test; do not edit vendored files casually (keep them diffable against upstream).
+
 Status / license
 ----------------
-This fork's first release is **v1** (based on the historical snapshot v2.3.20 from December 2017) for Minecraft 1.7.10. Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on tag push: it builds CoroUtil (1.7.10 line, `Corosauce/CoroUtil@master`) and then this mod with JDK 8 + Gradle 2.7 + ForgeGradle 1.2, and publishes the jar as a GitHub release.
+This fork's releases: **v1** (first release, based on the historical snapshot v2.3.20 from December 2017) and **v1.1** (CoroUtil embedded, single self-contained jar). Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on tag push with JDK 8 + Gradle 2.7 + ForgeGradle 1.2 and published as GitHub releases.
 No license file is included in this repository — all rights remain with the original author
-(Corosus / Corosauce). See `ANALYSIS.md` for a full code analysis and a list of fixes applied
-to this snapshot (NPE in dimension deregistration, snapshot iteration fixes, atomic saves,
-client-thread safety, command guards).
+(Corosus / Corosauce), including the embedded CoroUtil sources. See `ANALYSIS.md` for a full
+code analysis and a list of fixes applied to this snapshot (NPE in dimension deregistration,
+snapshot iteration fixes, atomic saves, client-thread safety, command guards).

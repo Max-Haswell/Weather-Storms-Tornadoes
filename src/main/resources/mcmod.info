@@ -2,13 +2,27 @@
 {
   "modid": "weather2",
   "name": "Localized Weather & Storms",
-  "description": "Localized rain and storms that evolve into deadly tornadoes and others, also some ambience effects",
+  "description": "Localized rain and storms that evolve into deadly tornadoes and others, also some ambience effects. CoroUtil library sources are embedded in this jar (see README).",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "http://Coros.us/",
   "updateUrl": "",
   "authorList": ["Corosus"],
   "credits": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+},
+{
+  "modid": "coroutil",
+  "name": "CoroUtil Library",
+  "description": "Collection of systems and helper code for Corosus's mods. Embedded into the weather2 jar from Corosauce/CoroUtil master (1.7.10 line, v1.1.4, commit 1c98e58) so weather2 needs no separate CoroUtil install.",
+  "version": "1.1.4",
+  "mcversion": "${mcversion}",
+  "url": "http://Coros.us/",
+  "updateUrl": "",
+  "authorList": ["Corosus"],
+  "credits": "I'd like to thank Coro, Corosauce, and CordonFreeman for making this possible",
   "logoFile": "",
   "screenshots": [],
   "dependencies": []
