@@ -320,3 +320,23 @@ Weather2 — концептуально сильный, по-авторски ж
 - Фоновая сканирующая нить `SceneEnhancer` по-прежнему читает блоки мира не из главного потока (коллекции и reset приведены в безопасное состояние, но полная confinement-модель — отдельный проект: снапшоты чанков или перенос сканирования в главный поток с троттлингом).
 - Лицензия не добавлена: права принадлежат исходному автору, выдумывать условия нельзя.
 - Автоматических тестов нет (логика жёстко связана с Minecraft/CoroUtil); рекомендуется сначала выделить чистую логику (WindManager, прогрессии, NBT round-trip шторма) под юнит-тесты.
+
+---
+
+## 11. Релиз v1: автоматическая сборка (GitHub Actions)
+
+Первый релиз этого форка — тег **`v1`**, версия мода в `build.gradle` и `@Mod` — `v1`.
+Сборка автоматизирована workflow `.github/workflows/release.yml` (пуск по тегу `v*`):
+JDK 8 (Temurin) + Gradle 2.7 + ForgeGradle 1.2; сначала собирается CoroUtil
+(ветка `master` — замороженная 1.7.10-линия 1.1.4, пин коммита `1c98e58`), затем Weather2
+с `-PcoroutilDir=<CoroUtil>/build/classes/main/`; jar публикуется в GitHub Release.
+
+Проблемы реликтового тулчейна, решённые по ходу первой сборки:
+- `files.minecraftforge.net` выведен из эксплуатации → репозиторий ForgeGradle заменён на `https://maven.minecraftforge.net` (снапшот ForgeGradle 1.2-20211118 там до сих пор резолвится), Maven Central — только https.
+- ForgeGradle 1.2 качает клиент/сервер MC с мёртвого `http://s3.amazonaws.com/Minecraft.Download/...` (404) → CI зеркалирует те же пути из актуальных piston-endpoint Mojang (`.github/scripts/mirror_mojang.py`) и раздаёт локально по HTTP под именем `s3.amazonaws.com` через `/etc/hosts`.
+- Имена API в маппингах MCP 1.7.10 отличаются от поздних версий: `Vec3.squareDistanceTo(Vec3)` вместо `distanceToSquared(...)`, у `ICommandSender` нет MCP-имени `func_145747_a` (для консоли используется лог) — обе правки внесены по фактическим ошибкам компиляции CI.
+- При падении сборки workflow печатает хвост лога в аннотации check-run и загружает логи артефактом — причину видно без доступа к веб-интерфейсу.
+
+Итог: успешная сборка (run 52407804606) и опубликованный релиз
+[`v1`](https://github.com/Max-Haswell/Weather-Storms-Tornadoes/releases/tag/v1)
+с артефактом `weather2-1.7.10-v1.jar` (2 088 632 байт).
