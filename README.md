@@ -45,7 +45,7 @@ Usage
 
 Status / license
 ----------------
-This is a historical snapshot (v2.3.20, originally December 2017) for Minecraft 1.7.10.
+This fork's first release is **v1** (based on the historical snapshot v2.3.20 from December 2017) for Minecraft 1.7.10. Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on tag push: it builds CoroUtil (1.7.10 line, `Corosauce/CoroUtil@master`) and then this mod with JDK 8 + Gradle 2.7 + ForgeGradle 1.2, and publishes the jar as a GitHub release.
 No license file is included in this repository — all rights remain with the original author
 (Corosus / Corosauce). See `ANALYSIS.md` for a full code analysis and a list of fixes applied
 to this snapshot (NPE in dimension deregistration, snapshot iteration fixes, atomic saves,
