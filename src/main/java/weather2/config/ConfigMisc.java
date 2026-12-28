@@ -48,6 +48,8 @@ public class ConfigMisc implements IConfigCategory {
 	//tornado
 	@ConfigComment("Grab player or not")
 	public static boolean Storm_Tornado_grabPlayer = true;
+	@ConfigComment("Sealed shelters (walls/roof, glass included) between an entity and the tornado funnel block the pull, so occupants are not sucked through solid blocks")
+	public static boolean Storm_Tornado_ShelterProtectsFromPull = true;
 	@ConfigComment("Prevent grabbing of non players")
 	public static boolean Storm_Tornado_grabPlayersOnly = false;
 	@ConfigComment("Tear up blocks from the ground based on conditions defined")

@@ -1,5 +1,6 @@
 package weather2.util;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.item.EntityBoat;
@@ -8,6 +9,7 @@ import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityFishHook;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.util.MathHelper;
@@ -185,7 +187,7 @@ public class WeatherUtilEntity {
 		int rangeCheck = 5;
 		int yOffset = 1;
 		
-		if (parWorld.getHeightValue(MathHelper.floor_double(parPos.xCoord), MathHelper.floor_double(parPos.zCoord)) < parPos.yCoord+1) return true;
+		if (isSkyVisible(parWorld, MathHelper.floor_double(parPos.xCoord), MathHelper.floor_double(parPos.zCoord), MathHelper.floor_double(parPos.yCoord))) return true;
 		
 		if (cheapCheck) return false;
 		
@@ -207,8 +209,55 @@ public class WeatherUtilEntity {
 	public static boolean checkVecOutside(World parWorld, Vec3 parPos, Vec3 parCheckPos) {
 		boolean dirNorth = parWorld.rayTraceBlocks(parPos, parCheckPos) == null;
 		if (dirNorth) {
-			if (parWorld.getHeightValue(MathHelper.floor_double(parCheckPos.xCoord), MathHelper.floor_double(parCheckPos.zCoord)) < parCheckPos.yCoord) return true;
+			if (isSkyVisible(parWorld, MathHelper.floor_double(parCheckPos.xCoord), MathHelper.floor_double(parCheckPos.zCoord), MathHelper.floor_double(parCheckPos.yCoord))) return true;
 		}
 		return false;
+	}
+	
+	/**
+	 * Sky-visibility for the column at (x,z) starting at fromY.
+	 * The world heightmap only tracks opaque blocks, so a transparent solid
+	 * ceiling (glass chamber, glass roof) incorrectly counted as open sky and
+	 * entities inside were treated as "outside" and still pulled by tornadoes.
+	 * Fast path uses the heightmap (opaque cover); if that says sky, scan upward
+	 * for a transparent-but-solid ceiling before deciding.
+	 */
+	public static boolean isSkyVisible(World parWorld, int x, int z, int fromY) {
+		if (parWorld.getHeightValue(x, z) < fromY + 1) {
+			int top = Math.min(255, fromY + 48);
+			for (int y = fromY; y <= top; y++) {
+				Block block = parWorld.getBlock(x, y, z);
+				if (block != Blocks.air && block.getCollisionBoundingBox(parWorld, x, y, z) != null) {
+					return false;
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+	
+	/**
+	 * Directional shelter check against a specific storm axis: true when solid
+	 * blocks stand between the entity and the funnel - horizontally toward the
+	 * axis (walls between entity and a tornado passing beside the shelter), or
+	 * diagonally upward (a roof between entity and a tornado passing overhead).
+	 * Glass and other transparent-but-solid blocks count as barriers because
+	 * rayTraceBlocks tests their bounding boxes.
+	 */
+	public static boolean isShelteredFromStorm(Entity parEnt, double stormX, double stormZ) {
+		World world = parEnt.worldObj;
+		double centerY = parEnt.posY + (parEnt.height * 0.5D);
+		Vec3 from = Vec3.createVectorHelper(parEnt.posX, centerY, parEnt.posZ);
+		
+		Vec3 sideTarget = Vec3.createVectorHelper(stormX, centerY, stormZ);
+		if (world.rayTraceBlocks(from, sideTarget) != null) {
+			return true;
+		}
+		
+		double dx = stormX - parEnt.posX;
+		double dz = stormZ - parEnt.posZ;
+		double distXZ = Math.sqrt(dx * dx + dz * dz);
+		Vec3 upTarget = Vec3.createVectorHelper(stormX, centerY + Math.max(4D, distXZ), stormZ);
+		return world.rayTraceBlocks(from, upTarget) != null;
 	}
 }

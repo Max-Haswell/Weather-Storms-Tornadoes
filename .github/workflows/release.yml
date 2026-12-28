@@ -1,6 +1,6 @@
 name: Build and publish release
 
-# Push a tag like v2 (or use "Run workflow" manually) to build a release jar.
+# Push a tag like v3 (or use "Run workflow" manually) to build a release jar.
 # Manual runs only build; the GitHub release is published for tag pushes.
 # CoroUtil sources are embedded in this repo (see README), so a single
 # Gradle build produces the complete weather2 jar - no separate CoroUtil build.

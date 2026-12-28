@@ -404,6 +404,12 @@ public class TornadoHelper {
         return false;
     }
 	
+	//true when the entity is exposed to this storm's pull (not sheltered behind solid blocks);
+	//the shelter check can be disabled in config to restore the old suck-through-walls behaviour
+	private boolean isExposedToStormPull(Entity entity1) {
+		return !ConfigMisc.Storm_Tornado_ShelterProtectsFromPull || !WeatherUtilEntity.isShelteredFromStorm(entity1, storm.pos.xCoord, storm.pos.zCoord);
+	}
+	
     public boolean forceRotate(World parWorld/*Entity entity*/)
     {
     	
@@ -439,7 +445,7 @@ public class TornadoHelper {
                         		//dont waste cpu on server side doing LOS checks, since player movement is client side only, in all situations ive seen
                         		//actually we need to still change its motion var, otherwise weird things happen
                         		//if (entity1.worldObj.isRemote) {
-	                        		if (WeatherUtilEntity.isEntityOutside(entity1)) {
+	                        		if (WeatherUtilEntity.isEntityOutside(entity1) && isExposedToStormPull(entity1)) {
 	                        			//Weather.dbg("entity1.motionY: " + entity1.motionY);
 	                        			storm.spinEntity(entity1);
 	                        			//spin(entity, conf, entity1);
@@ -455,7 +461,7 @@ public class TornadoHelper {
                                         entity1.fallDistance = 0F;
                                     }*/
                         		//}
-                        	} else if (entity1 instanceof EntityLivingBase && WeatherUtilEntity.isEntityOutside(entity1, true)) {//OldUtil.canVecSeeCoords(parWorld, storm.pos, entity1.posX, entity1.posY, entity1.posZ)/*OldUtil.canEntSeeCoords(entity1, entity.posX, entity.posY + 80, entity.posZ)*/) {
+                        	} else if (entity1 instanceof EntityLivingBase && WeatherUtilEntity.isEntityOutside(entity1, true) && isExposedToStormPull(entity1)) {//OldUtil.canVecSeeCoords(parWorld, storm.pos, entity1.posX, entity1.posY, entity1.posZ)/*OldUtil.canEntSeeCoords(entity1, entity.posX, entity.posY + 80, entity.posZ)*/) {
                         		//trying only server side to fix warp back issue (which might mean client and server are mismatching for some rules)
                         		//if (!entity1.worldObj.isRemote) {
 	                        		storm.spinEntity(entity1);
