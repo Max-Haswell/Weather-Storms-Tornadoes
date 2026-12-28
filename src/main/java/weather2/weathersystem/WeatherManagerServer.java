@@ -1,6 +1,8 @@
 package weather2.weathersystem;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
@@ -28,6 +30,9 @@ public class WeatherManagerServer extends WeatherManagerBase {
 	//storm logic, syncing to client
 	
 	public int syncRange = 256;
+	
+	//shared random: avoid allocating a fresh Random (with time-based seed) on every check/spawn attempt
+	private static final Random RANDOM = new Random();
 	
 	private int tickerSyncWeatherCheckVanilla = 0;
 	private int tickerSyncWeatherLowWind = 0;
@@ -137,8 +142,10 @@ public class WeatherManagerServer extends WeatherManagerBase {
 			//sim box work
 			if (WeatherUtilConfig.listDimensionsClouds.contains(world.provider.dimensionId) && (tickerSyncStormSpawnOrRemoveChecks == ConfigMisc.tickerRateSyncStormSpawnOrRemoveChecks)) {
 				tickerSyncStormSpawnOrRemoveChecks = 0;
-				for (int i = 0; i < getStormObjects().size(); i++) {
-					StormObject so = getStormObjects().get(i);
+				//snapshot: removeStormObject() below mutates the live list
+				List<StormObject> stormsSnapshot = new ArrayList<StormObject>(getStormObjects());
+				for (int i = 0; i < stormsSnapshot.size(); i++) {
+					StormObject so = stormsSnapshot.get(i);
 					EntityPlayer closestPlayer = world.getClosestPlayer(so.posGround.xCoord, so.posGround.yCoord, so.posGround.zCoord, ConfigMisc.Misc_simBoxRadiusCutoff);
 					
 					//isDead check is done in WeatherManagerBase
@@ -148,7 +155,7 @@ public class WeatherManagerServer extends WeatherManagerBase {
 					}
 				}
 
-				Random rand = new Random();
+				Random rand = RANDOM;
 				
 				//cloud formation spawning - REFINE ME!
 				for (int i = 0; i < world.playerEntities.size(); i++) {
@@ -175,7 +182,7 @@ public class WeatherManagerServer extends WeatherManagerBase {
 	
 	public void trySpawnNearPlayerForLayer(EntityPlayer entP, int layer) {
 		
-		Random rand = new Random();
+		Random rand = RANDOM;
 		
 		int tryCountMax = 10;
 		int tryCountCur = 0;

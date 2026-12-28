@@ -133,13 +133,12 @@ public class ServerTickHandler
     	WeatherManagerServer wm = lookupDimToWeatherMan.get(dim);
     	
     	if (wm != null) {
+    		//save BEFORE deregistering, and only when a manager actually exists
+    		//(previously wm.writeToFile() ran unconditionally and threw NPE for unknown dims)
+    		wm.writeToFile();
 	    	listWeatherMans.remove(wm);
 	    	lookupDimToWeatherMan.remove(dim);
     	}
-    	
-    	
-    	//wm.readFromFile();
-    	wm.writeToFile();
     }
     
     public static void playerJoinedServerSyncFull(EntityPlayerMP entP) {
@@ -161,8 +160,11 @@ public class ServerTickHandler
     public static void reset() {
     	//World worlds[] = DimensionManager.getWorlds();
     	//for (int i = 0; i < worlds.length; i++) {
-    	for (int i = 0; i < listWeatherMans.size(); i++) {
-    		WeatherManagerBase wm = listWeatherMans.get(i);
+    	//iterate over a snapshot: removeWorldFromWeather() mutates listWeatherMans,
+    	//indexing the live list here skipped every second manager
+    	List<WeatherManagerServer> snapshot = new ArrayList<WeatherManagerServer>(listWeatherMans);
+    	for (int i = 0; i < snapshot.size(); i++) {
+    		WeatherManagerBase wm = snapshot.get(i);
     		int dim = wm.dim;
     		if (lookupDimToWeatherMan.containsKey(dim)) {
     			removeWorldFromWeather(dim);

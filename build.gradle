@@ -1,9 +1,10 @@
 buildscript {
     repositories {
-        mavenCentral()
+        //explicit https urls: Gradle 2.x era defaults (incl. mavenCentral()) use plain http
+        maven { url = "https://repo1.maven.org/maven2" }
         maven {
             name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+            url = "https://files.minecraftforge.net/maven"
         }
         maven {
             name = "sonatype"
@@ -39,7 +40,11 @@ dependencies {
     // for more info...
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-	compile files("../forge-1.7.10-CoroUtil/build/classes/main/")
+	//CoroUtil is a separate library by the same author and is NOT vendored in this repo.
+	//Build it first, then point coroutilDir at its compiled classes or a built jar, e.g.:
+	//  gradle build -PcoroutilDir=/path/to/CoroUtil/build/classes/main/
+	def coroutilDir = project.hasProperty('coroutilDir') ? project.property('coroutilDir') : "../forge-1.7.10-CoroUtil/build/classes/main/"
+	compile files(coroutilDir)
 }
 
 processResources

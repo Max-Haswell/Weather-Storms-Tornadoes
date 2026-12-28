@@ -28,6 +28,9 @@ public class WindReader {
 	 * GUST: Wind data used for wind gusts
 	 * 
 	 * WindType.EVENT is client side only, due to wind technically being a global thing on server side, it was required to make events easily location based for player 
+	 * 
+	 * NOTE: parLocation is currently IGNORED. Wind is simulated per-dimension (global),
+	 * not per-position, so all locations in a dimension return the same wind.
 	 */
 	
 	public enum WindType {
@@ -42,6 +45,9 @@ public class WindReader {
 	}
 	
 	public static float getWindAngle(World parWorld, Vec3 parLocation, WindType parWindType) {
+		if (parWorld == null) {
+			return 0;
+		}
 		WeatherManagerBase wMan = null;
 		if (parWorld.isRemote) {
 			wMan = getWeatherManagerClient();
@@ -71,6 +77,9 @@ public class WindReader {
 	}
 	
 	public static float getWindSpeed(World parWorld, Vec3 parLocation, WindType parWindType) {
+		if (parWorld == null) {
+			return 0;
+		}
 		WeatherManagerBase wMan = null;
 		if (parWorld.isRemote) {
 			wMan = getWeatherManagerClient();

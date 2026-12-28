@@ -1,8 +1,10 @@
 package weather2.client;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -61,8 +63,9 @@ public class SceneEnhancer implements Runnable {
 	//used for acting on fire/smoke
 	public static ParticleBehaviors pm;
 	
-	public static List<EntityFX> spawnQueueNormal = new ArrayList();
-    public static List<Entity> spawnQueue = new ArrayList();
+	//written by the background thread, drained on the main thread: must be thread-safe
+	public static List<EntityFX> spawnQueueNormal = Collections.synchronizedList(new ArrayList<EntityFX>());
+    public static List<Entity> spawnQueue = Collections.synchronizedList(new ArrayList<Entity>());
     
     public static long threadLastWorldTickTime;
     public static int lastTickFoundBlocks;
@@ -71,8 +74,8 @@ public class SceneEnhancer implements Runnable {
     
     //consider caching somehow without desyncing or overflowing
     //WE USE 0 TO MARK WATER, 1 TO MARK LEAVES
-    public static ArrayList<ChunkCoordinatesBlock> soundLocations = new ArrayList();
-    public static HashMap<ChunkCoordinatesBlock, Long> soundTimeLocations = new HashMap();
+    public static List<ChunkCoordinatesBlock> soundLocations = Collections.synchronizedList(new ArrayList<ChunkCoordinatesBlock>());
+    public static Map<ChunkCoordinatesBlock, Long> soundTimeLocations = Collections.synchronizedMap(new HashMap<ChunkCoordinatesBlock, Long>());
     
     public static Block SOUNDMARKER_WATER = Blocks.water;
     public static Block SOUNDMARKER_LEAVES = Blocks.leaves;
@@ -87,20 +90,34 @@ public class SceneEnhancer implements Runnable {
 		pm = new ParticleBehaviors(null);
 	}
 	
+	private volatile boolean running = true;
+	
+	public void stopThread() {
+		running = false;
+	}
+	
 	@Override
 	public void run() {
-		while (true) {
+		while (running) {
 			try {
 				tickClientThreaded();
 				Thread.sleep(ConfigMisc.Thread_Particle_Process_Delay);
+			} catch (InterruptedException interrupted) {
+				break;
 			} catch (Throwable throwable) {
                 throwable.printStackTrace();
             }
 		}
 	}
 
+	private volatile boolean resetRequested = false;
+	
 	//run from client side _mc_ thread
 	public void tickClient() {
+		if (resetRequested) {
+			resetRequested = false;
+			reset();
+		}
 		if (!WeatherUtil.isPaused()) {
 			tryParticleSpawning();
 			tickParticlePrecipitation();
@@ -117,7 +134,9 @@ public class SceneEnhancer implements Runnable {
 		
 		if (mc.theWorld != null && lastWorldDetected != mc.theWorld) {
 			lastWorldDetected = mc.theWorld;
-			reset();
+			//do NOT reset() here: it clears renderer/weather-effect structures that belong to
+			//the main thread. tickClient() performs the actual reset on the main thread.
+			resetRequested = true;
 		}
 		
 		if (mc.theWorld != null && mc.thePlayer != null && WeatherUtilConfig.listDimensionsWindEffects.contains(mc.theWorld.provider.dimensionId)) {
@@ -146,12 +165,17 @@ public class SceneEnhancer implements Runnable {
 	            Random rand = new Random();
 	            
 	            //trim out distant sound locations, also update last time played
-	            for (int i = 0; i < soundLocations.size(); i++) {
+	            //iterate a snapshot: the background thread adds locations concurrently
+	            List<ChunkCoordinatesBlock> locationsSnapshot;
+	            synchronized (soundLocations) {
+	            	locationsSnapshot = new ArrayList<ChunkCoordinatesBlock>(soundLocations);
+	            }
+	            for (int i = 0; i < locationsSnapshot.size(); i++) {
 	            	
-	            	ChunkCoordinatesBlock cCor = soundLocations.get(i);
+	            	ChunkCoordinatesBlock cCor = locationsSnapshot.get(i);
 	            	
 	            	if (Math.sqrt(cCor.getDistanceSquared(curX, curY, curZ)) > size) {
-	            		soundLocations.remove(i--);
+	            		soundLocations.remove(cCor);
 	            		soundTimeLocations.remove(cCor);
 	            		//System.out.println("trim out soundlocation");
 	            	} else {
@@ -159,7 +183,7 @@ public class SceneEnhancer implements Runnable {
 	                    Block block = getBlock(worldRef, cCor.posX, cCor.posY, cCor.posZ);//Block.blocksList[id];
 	                    
 	                    if (block == null || (block.getMaterial() != Material.water && block.getMaterial() != Material.leaves)) {
-	                    	soundLocations.remove(i);
+	                    	soundLocations.remove(cCor);
 	                		soundTimeLocations.remove(cCor);
 	                    } else {
 	                    	
@@ -275,8 +299,12 @@ public class SceneEnhancer implements Runnable {
                             		
                         			if (index >= 4 && (block2 != null && block2.getMaterial() == Material.water && (meta2 & 8) != 0)) {
                         				boolean proxFail = false;
-                        				for (int j = 0; j < soundLocations.size(); j++) {
-                                			if (Math.sqrt(soundLocations.get(j).getDistanceSquared(xx, bottomY, zz)) < 5) {
+                        				List<ChunkCoordinatesBlock> locationsSnapshot;
+				synchronized (soundLocations) {
+					locationsSnapshot = new ArrayList<ChunkCoordinatesBlock>(soundLocations);
+				}
+				for (int j = 0; j < locationsSnapshot.size(); j++) {
+					if (Math.sqrt(locationsSnapshot.get(j).getDistanceSquared(xx, bottomY, zz)) < 5) {
                                 				proxFail = true;
                                 				break;
                                 			}
@@ -290,8 +318,12 @@ public class SceneEnhancer implements Runnable {
                             	}
                             } else if (ConfigMisc.volWindTreesScale > 0 && ((block.getMaterial() == Material.leaves))) {
                             	boolean proxFail = false;
-                				for (int j = 0; j < soundLocations.size(); j++) {
-                        			if (Math.sqrt(soundLocations.get(j).getDistanceSquared(xx, yy, zz)) < 15) {
+                				List<ChunkCoordinatesBlock> locationsSnapshot;
+				synchronized (soundLocations) {
+					locationsSnapshot = new ArrayList<ChunkCoordinatesBlock>(soundLocations);
+				}
+				for (int j = 0; j < locationsSnapshot.size(); j++) {
+					if (Math.sqrt(locationsSnapshot.get(j).getDistanceSquared(xx, yy, zz)) < 15) {
                         				proxFail = true;
                         				break;
                         			}
@@ -309,7 +341,7 @@ public class SceneEnhancer implements Runnable {
     	}
     }
 	
-	//called from our new thread, decided not to let client mc thread reset it, should be ok?
+	//called from tickClient() on the main thread (requested by the background thread on world change)
 	public void reset() {
 		//reset particle data, discard dead ones as that was a bug from weather1
 		
@@ -323,7 +355,9 @@ public class SceneEnhancer implements Runnable {
             }
         }
 		
-		lastWorldDetected.weatherEffects.clear();
+		if (lastWorldDetected != null) {
+			lastWorldDetected.weatherEffects.clear();
+		}
 		
 		WeatherUtilParticle.getFXLayers();
 		//WeatherUtilSound.getSoundSystem();
@@ -580,30 +614,40 @@ public class SceneEnhancer implements Runnable {
 	
 	public synchronized void tryParticleSpawning()
     {
-    	if (spawnQueue.size() > 0) {
-    		//System.out.println("spawnQueue.size(): " + spawnQueue.size());
+    	//snapshot under the list locks and clear first: the background thread keeps adding
+    	//to these queues while we spawn, iterating the live lists could throw
+    	//ConcurrentModificationException, and clearing after spawning lost new particles
+    	List<Entity> entitiesToSpawn;
+    	synchronized (spawnQueue) {
+    		entitiesToSpawn = new ArrayList<Entity>(spawnQueue);
+    		spawnQueue.clear();
+    	}
+    	List<EntityFX> fxToSpawn;
+    	synchronized (spawnQueueNormal) {
+    		fxToSpawn = new ArrayList<EntityFX>(spawnQueueNormal);
+    		spawnQueueNormal.clear();
     	}
     	
     	try {
-	        for (int i = 0; i < spawnQueue.size(); i++)
+	        for (int i = 0; i < entitiesToSpawn.size(); i++)
 	        {
-	            Entity ent = spawnQueue.get(i);
+	            Entity ent = entitiesToSpawn.get(i);
 	
 	            if (ent != null && ent.worldObj != null) {
 	            
-		            if (ent instanceof EntityRotFX)
-		            {
-		                ((EntityRotFX) ent).spawnAsWeatherEffect();
-		            }
-		            else
-		            {
-		                ent.worldObj.addWeatherEffect(ent);
-		            }
+	            if (ent instanceof EntityRotFX)
+	            {
+	                ((EntityRotFX) ent).spawnAsWeatherEffect();
+	            }
+	            else
+	            {
+	                ent.worldObj.addWeatherEffect(ent);
+	            }
 	            }
 	        }
-	        for (int i = 0; i < spawnQueueNormal.size(); i++)
+	        for (int i = 0; i < fxToSpawn.size(); i++)
 	        {
-	            EntityFX ent = spawnQueueNormal.get(i);
+	            EntityFX ent = fxToSpawn.get(i);
 	
 	            if (ent != null && ent.worldObj != null) {
 	            
@@ -614,12 +658,9 @@ public class SceneEnhancer implements Runnable {
     		System.out.println("Weather2: Error handling particle spawn queue: ");
     		ex.printStackTrace();
     	}
-
-        spawnQueue.clear();
-        spawnQueueNormal.clear();
     }
-	
-	public void profileSurroundings()
+
+		public void profileSurroundings()
     {
         //tryClouds();
         

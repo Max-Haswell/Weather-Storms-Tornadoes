@@ -1,8 +1,5 @@
 package weather2;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiIngameMenu;
@@ -38,9 +35,13 @@ public class ClientTickHandler
 	
 	public ClientTickHandler() {
 		//this constructor gets called multiple times when created from proxy, this prevents multiple inits
-		if (sceneEnhancer == null) {
-			sceneEnhancer = new SceneEnhancer();
-			(new Thread(sceneEnhancer, "Weather2 Scene Enhancer")).start();
+		synchronized (ClientTickHandler.class) {
+			if (sceneEnhancer == null) {
+				sceneEnhancer = new SceneEnhancer();
+				Thread thread = new Thread(sceneEnhancer, "Weather2 Scene Enhancer");
+				thread.setDaemon(true);
+				thread.start();
+			}
 		}
 	}
 
@@ -92,7 +93,9 @@ public class ClientTickHandler
         }
         
         if (world != null) {
-        	weatherManager.tick();
+        	if (weatherManager != null) {
+        		weatherManager.tick();
+        	}
         	
         	if (ConfigMisc.Misc_ForceVanillaCloudsOff && world.provider.dimensionId == 0) {
             	mc.gameSettings.clouds = false;
@@ -102,7 +105,9 @@ public class ClientTickHandler
         if (world != null && WeatherUtilConfig.listDimensionsWindEffects.contains(world.provider.dimensionId)) {
         	//weatherManager.tick();
         	
-        	sceneEnhancer.tickClient();
+        	if (sceneEnhancer != null) {
+        		sceneEnhancer.tickClient();
+        	}
             
             
         }
@@ -134,18 +139,13 @@ public class ClientTickHandler
     }
     
     public static void init(World world) {
+    	if (world == null) {
+    		Weather.dbg("Weather2 WARNING!!! init called with null world, ignoring (packet arrived before world load?)");
+    		return;
+    	}
     	Weather.dbg("Initializing WeatherManagerClient for client world");
     	lastWorld = world;
     	weatherManager = new WeatherManagerClient(world.provider.dimensionId);
     }
 
-    static void getField(Field field, Object newValue) throws Exception
-    {
-        field.setAccessible(true);
-        // remove final modifier from field
-        Field modifiersField = Field.class.getDeclaredField("modifiers");
-        modifiersField.setAccessible(true);
-        modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);
-        field.set(null, newValue);
-    }
 }

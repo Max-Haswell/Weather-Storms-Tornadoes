@@ -84,6 +84,9 @@ public class EventHandlerPacket {
 	        		sendNBT.setTag("data", WeatherUtilConfig.nbtServerData);
 	        		sendNBT.setTag("dimListing", WeatherUtilConfig.createNBTDimensionListing());
 	        		
+	        		//NOTE: nbtServerData only holds GUI preset indices (btn_*) which the config GUI needs
+	        		//to display current values read-only. Applying changes ("applySettings" below) is
+	        		//checked server-side: OP or singleplayer only.
 	        		Weather.eventChannel.sendTo(PacketHelper.getNBTPacket(sendNBT, Weather.eventChannelName), entP);
 	        		//PacketDispatcher.sendPacketToPlayer(WeatherPacketHelper.createPacketForServerToClientSerialization("EZGuiData", sendNBT), player);
 	        	} else if (command.equals("applySettings")) {

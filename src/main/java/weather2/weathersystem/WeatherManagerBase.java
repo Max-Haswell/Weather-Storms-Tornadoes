@@ -16,7 +16,6 @@ import net.minecraft.world.World;
 
 import org.apache.commons.io.FileUtils;
 
-import weather2.ServerTickHandler;
 import weather2.Weather;
 import weather2.volcano.VolcanoObject;
 import weather2.weathersystem.storm.StormObject;
@@ -82,7 +81,9 @@ public class WeatherManagerBase {
 		
 		windMan.reset();
 		
-		StormObject.lastUsedStormID = 0;
+		//NOTE: StormObject.lastUsedStormID is intentionally NOT reset here.
+		//It is persisted in WeatherData_<dim>.dat and restored on load; resetting it to 0
+		//made new storms reuse IDs that clients may still have synced.
 	}
 	
 	public World getWorld() {
@@ -92,59 +93,35 @@ public class WeatherManagerBase {
 	public void tick() {
 		World world = getWorld();
 		if (world != null) {
-			//tick storms
-			List<StormObject> list = getStormObjects();
-			for (int i = 0; i < list.size(); i++) {
-				StormObject so = list.get(i);
-				if (this instanceof WeatherManagerServer && so.isDead) {
-					removeStormObject(so.ID);
-					((WeatherManagerServer)this).syncStormRemove(so);
-				} else {
-					
-					/*if (getWorld().isRemote && so.ticksSinceLastPacketReceived > 20*60) {
-						Weather.dbg("WARNING!!! - detected no packets received in last 60 seconds for storm ID: " + so.ID + " this is an ongoing bug, force removing storm on client side");
+			//tick storms over a snapshot: removal below mutates listStormObjects,
+			//indexing the live list skipped the storm right after each removed one
+			List<StormObject> stormsToTick = new ArrayList<StormObject>(getStormObjects());
+			for (int i = 0; i < stormsToTick.size(); i++) {
+				StormObject so = stormsToTick.get(i);
+				if (so.isDead) {
+					if (this instanceof WeatherManagerServer) {
 						removeStormObject(so.ID);
-						
-						//if it failed still
-						if (!so.isDead) {
-							for (int ii = 0; ii < listStormObjects.size(); ii++) {
-								StormObject so2 = listStormObjects.get(ii);
-								if (so2 == so) {
-									Weather.dbg("second attempt removal via list iteration");
-									so2.setDead();
-									listStormObjects.remove(so2);
-									lookupStormObjectsByID.remove(so2.ID);
-									lookupStormObjectsByLayer.get(so2.layer).remove(so2);
-								}	
-							}
-							
-						}
-					} else {*/
-					
-						if (!so.isDead) {
-							so.tick();
-						} else {
-							if (getWorld().isRemote) {
-								Weather.dbg("WARNING!!! - detected isDead storm object still in client side list, had to remove storm object with ID " + so.ID + " from client side, wasnt properly removed via main channels");
-								removeStormObject(so.ID);
-							}
-							//Weather.dbg("client storm is dead and still in list, bug?");
-						}
-						
-					//}
+						((WeatherManagerServer)this).syncStormRemove(so);
+					} else if (world.isRemote) {
+						Weather.dbg("WARNING!!! - detected isDead storm object still in client side list, had to remove storm object with ID " + so.ID + " from client side, wasnt properly removed via main channels");
+						removeStormObject(so.ID);
+					}
+				} else {
+					so.tick();
 				}
 			}
-						
+				
 			//tick volcanos
-			for (int i = 0; i < getVolcanoObjects().size(); i++) {
-				getVolcanoObjects().get(i).tick();
+			List<VolcanoObject> volcanosToTick = new ArrayList<VolcanoObject>(getVolcanoObjects());
+			for (int i = 0; i < volcanosToTick.size(); i++) {
+				volcanosToTick.get(i).tick();
 			}
 
 			//tick wind
 			windMan.tick();
 		}
 	}
-	
+
 	public void tickRender(float partialTick) {
 		World world = getWorld();
 		if (world != null) {
@@ -167,7 +144,12 @@ public class WeatherManagerBase {
 		if (!lookupStormObjectsByID.containsKey(so.ID)) {
 			listStormObjects.add(so);
 			lookupStormObjectsByID.put(so.ID, so);
-			lookupStormObjectsByLayer.get(so.layer).add(so);
+			ArrayList<StormObject> byLayer = lookupStormObjectsByLayer.get(so.layer);
+			if (byLayer == null) {
+				byLayer = new ArrayList<StormObject>();
+				lookupStormObjectsByLayer.put(so.layer, byLayer);
+			}
+			byLayer.add(so);
 		} else {
 			Weather.dbg("Weather2 WARNING!!! Client received new storm create for an ID that is already active! design bug");
 		}
@@ -180,7 +162,10 @@ public class WeatherManagerBase {
 			so.setDead();
 			listStormObjects.remove(so);
 			lookupStormObjectsByID.remove(ID);
-			lookupStormObjectsByLayer.get(so.layer).remove(so);
+			ArrayList<StormObject> byLayer = lookupStormObjectsByLayer.get(so.layer);
+			if (byLayer != null) {
+				byLayer.remove(so);
+			}
 		} else {
 			Weather.dbg("error looking up storm ID on server for removal: " + ID + " - lookup count: " + lookupStormObjectsByID.size() + " - last used ID: " + StormObject.lastUsedStormID);
 		}
@@ -222,19 +207,20 @@ public class WeatherManagerBase {
 	public StormObject getClosestStorm(Vec3 parPos, double maxDist, int severityFlagMin, boolean orRain) {
 		
 		StormObject closestStorm = null;
-		double closestDist = 9999999;
+		double closestDistSq = 9999999D * 9999999D;
+		double maxDistSq = maxDist * maxDist;
 		
 		for (int i = 0; i < getStormObjects().size(); i++) {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
-			double dist = storm.pos.distanceTo(parPos);
+			double distSq = storm.pos.distanceToSquared(parPos);
 			/*if (getWorld().isRemote) {
 				System.out.println("close storm candidate: " + dist + " - " + storm.state + " - " + storm.attrib_rain);
 			}*/
-			if (dist < closestDist && dist <= maxDist) {
+			if (distSq < closestDistSq && distSq <= maxDistSq) {
 				if ((storm.attrib_precipitation && orRain) || (severityFlagMin == -1 || storm.levelCurIntensityStage >= severityFlagMin)) {
 					closestStorm = storm;
-					closestDist = dist;
+					closestDistSq = distSq;
 				}
 			}
 		}
@@ -249,7 +235,7 @@ public class WeatherManagerBase {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
 			
-			if (storm.pos.distanceTo(parPos) < maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
+			if (storm.pos.distanceToSquared(parPos) < maxDist * maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
 				storms.add(storm);
 			}
 		}
@@ -282,13 +268,39 @@ public class WeatherManagerBase {
 		
 		String saveFolder = CoroUtilFile.getWorldSaveFolderPath() + CoroUtilFile.getWorldFolderName() + "weather2" + File.separator;
 		
+		FileOutputStream fos = null;
 		try {
-			//Write out to file
-			if (!(new File(saveFolder).exists())) (new File(saveFolder)).mkdirs();
-			FileOutputStream fos = new FileOutputStream(saveFolder + "WeatherData_" + dim + ".dat");
+			//Write out via a temp file first: a crash/power loss mid-write must not destroy
+			//the last good save (previously the .dat was overwritten in place)
+			File folder = new File(saveFolder);
+			if (!folder.exists()) folder.mkdirs();
+			File tmpFile = new File(saveFolder + "WeatherData_" + dim + ".dat.tmp");
+			File dataFile = new File(saveFolder + "WeatherData_" + dim + ".dat");
+			fos = new FileOutputStream(tmpFile);
 	    	CompressedStreamTools.writeCompressed(mainNBT, fos);
+	    	fos.getFD().sync();
 	    	fos.close();
+	    	fos = null;
+	    	if (dataFile.exists() && !dataFile.delete()) {
+	    		Weather.dbg("Weather2 WARNING!!! could not replace save file: " + dataFile.getAbsolutePath());
+	    	} else if (!tmpFile.renameTo(dataFile)) {
+	    		Weather.dbg("Weather2 WARNING!!! could not move temp save file into place: " + tmpFile.getAbsolutePath());
+	    	}
 		} catch (Exception ex) { ex.printStackTrace(); }
+		finally {
+			if (fos != null) {
+				try { fos.close(); } catch (Exception ex) { ex.printStackTrace(); }
+			}
+		}
+	}
+	
+	private NBTTagCompound readCompressedNBT(File file) throws Exception {
+		FileInputStream fis = new FileInputStream(file);
+		try {
+			return CompressedStreamTools.readCompressed(fis);
+		} finally {
+			fis.close();
+		}
 	}
 	
 	public void readFromFile() {
@@ -301,7 +313,7 @@ public class WeatherManagerBase {
 		
 		try {
 			if ((new File(saveFolder + "WeatherData_" + dim + ".dat")).exists()) {
-				rtsNBT = CompressedStreamTools.readCompressed(new FileInputStream(saveFolder + "WeatherData_" + dim + ".dat"));
+				rtsNBT = readCompressedNBT(new File(saveFolder + "WeatherData_" + dim + ".dat"));
 			} else {
 				//readFail = true; - first run, no point
 			}
@@ -325,7 +337,7 @@ public class WeatherManagerBase {
 			try {
 				//auto restore from most recent backup
 				if ((new File(saveFolder + "WeatherData_" + dim + "_BACKUP0.dat")).exists()) {
-					rtsNBT = CompressedStreamTools.readCompressed(new FileInputStream(saveFolder + "WeatherData_" + dim + "_BACKUP0.dat"));
+					rtsNBT = readCompressedNBT(new File(saveFolder + "WeatherData_" + dim + "_BACKUP0.dat"));
 				} else {
 					System.out.println("WARNING! Failed to find backup file WeatherData_BACKUP0.dat, nothing loaded");
 				}
@@ -348,7 +360,7 @@ public class WeatherManagerBase {
 			String tagName = (String) it.next();
 			NBTTagCompound teamData = (NBTTagCompound)nbtVolcanoes.getCompoundTag(tagName);
 			
-			VolcanoObject to = new VolcanoObject(ServerTickHandler.lookupDimToWeatherMan.get(0)/*-1, -1, null*/);
+			VolcanoObject to = new VolcanoObject(this);
 			try {
 				to.readFromNBT(teamData);
 			} catch (Exception ex) {
@@ -356,9 +368,17 @@ public class WeatherManagerBase {
 			}
 			//to.initAITree();
 			addVolcanoObject(to);
+			//never reuse an ID that is already on disk, even if the saved counter is stale
+			if (to.ID >= VolcanoObject.lastUsedID) {
+				VolcanoObject.lastUsedID = to.ID + 1;
+			}
 			
-			//THIS LINE NEEDS REFINING FOR PLAYERS WHO JOIN AFTER THE FACT!!!
-			((WeatherManagerServer)(this)).syncVolcanoNew(to);
+			//no players can be connected this early in load and playerJoinedServerSyncFull syncs
+			//everything to late joiners; only broadcast when we actually are the server manager
+			//(previously this cast threw ClassCastException if ever called on the client manager)
+			if (this instanceof WeatherManagerServer) {
+				((WeatherManagerServer)this).syncVolcanoNew(to);
+			}
 			
 			//listVolcanoes.add(to);
 			//lookupVolcanoes.put(to.ID, to);
@@ -374,19 +394,21 @@ public class WeatherManagerBase {
 			String tagName = (String) it.next();
 			NBTTagCompound teamData = (NBTTagCompound)nbtStorms.getCompoundTag(tagName);
 			
-			if (ServerTickHandler.lookupDimToWeatherMan.get(dim) != null) {
-				StormObject to = new StormObject(ServerTickHandler.lookupDimToWeatherMan.get(dim)/*-1, -1, null*/);
-				try {
-					to.readFromNBT(teamData);
-				} catch (Exception ex) {
-					ex.printStackTrace();
-				}
-				addStormObject(to);
-				
-				//THIS LINE NEEDS REFINING FOR PLAYERS WHO JOIN AFTER THE FACT!!!
-				((WeatherManagerServer)(this)).syncStormNew(to);
-			} else {
-				System.out.println("WARNING: trying to load storm objects for missing dimension: " + dim);
+			StormObject to = new StormObject(this);
+			try {
+				to.readFromNBT(teamData);
+			} catch (Exception ex) {
+				ex.printStackTrace();
+			}
+			addStormObject(to);
+			//never reuse an ID that is already on disk, even if the saved counter is stale
+			if (to.ID >= StormObject.lastUsedStormID) {
+				StormObject.lastUsedStormID = to.ID + 1;
+			}
+			//no players can be connected this early in load and playerJoinedServerSyncFull syncs
+			//everything to late joiners; only broadcast when we actually are the server manager
+			if (this instanceof WeatherManagerServer) {
+				((WeatherManagerServer)this).syncStormNew(to);
 			}
 			
 			//listVolcanoes.add(to);

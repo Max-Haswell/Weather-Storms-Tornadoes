@@ -6,6 +6,7 @@ import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.Vec3;
 import weather2.volcano.VolcanoObject;
 import weather2.weathersystem.WeatherManagerServer;
@@ -20,20 +21,44 @@ public class CommandWeather2 extends CommandBase {
 		return "weather2";
 	}
 
+	public static final String HELP_MSG = "Syntax: storm create <rain/thunder/wind/spout/hail/F0/F1/F2/F3/F4/F5/C0/C1/C2/C3/C4/C5/hurricane> <Optional: alwaysProgress>... example: storm create F1 alwaysProgress ... eg2: storm killall";
+	
+	private static void sendMsg(ICommandSender sender, String msg) {
+		if (sender instanceof EntityPlayerMP) {
+			CoroUtil.sendPlayerMsg((EntityPlayerMP)sender, msg);
+		} else {
+			sender.func_145747_a(new ChatComponentText(msg));
+		}
+	}
+	
 	@Override
 	public void processCommand(ICommandSender var1, String[] var2) {
 		
 		String helpMsgStorm = "Syntax: storm create <rain/thunder/wind/spout/hail/F0/F1/F2/F3/F4/F5/C0/C1/C2/C3/C4/C5/hurricane> <Optional: alwaysProgress>... example: storm create F1 alwaysProgress ... eg2: storm killall";
 		
 		try {
+			if (var2 == null || var2.length == 0 || var2[0] == null) {
+				sendMsg(var1, helpMsgStorm);
+				return;
+			}
+			if (!(var1 instanceof EntityPlayerMP)) {
+				//console/RCON: storms spawn at the player's position, and the catch block below
+				//used to cast the sender to EntityPlayerMP and crash for non-player senders
+				sendMsg(var1, "Weather2 commands can only be used by players");
+				return;
+			}
 			if(var1 instanceof EntityPlayerMP)
 			{
 				EntityPlayer player = getCommandSenderAsPlayer(var1);
 				
 				if (var2[0].equals("volcano")) {
-					if (var2[1].equals("create")) {
+					if (var2.length > 1 && var2[1].equals("create")) {
 						if (player.worldObj.provider.dimensionId == 0) {
 							WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(0);
+							if (wm == null) {
+								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "weather manager for overworld not ready yet");
+								return;
+							}
 							VolcanoObject vo = new VolcanoObject(wm);
 							vo.pos = Vec3.createVectorHelper(player.posX, player.posY, player.posZ);
 							vo.initFirstTime();
@@ -46,12 +71,18 @@ public class CommandWeather2 extends CommandBase {
 						} else {
 							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "can only make volcanos on main overworld");
 						}
+					} else {
+						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
 					}
 				} else if (var2[0].equals("storm")) {
-					if (var2[1].equalsIgnoreCase("killAll")) {
+					if (var2.length > 1 && var2[1].equalsIgnoreCase("killAll")) {
 						WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(player.worldObj.provider.dimensionId);
+						if (wm == null) {
+							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "no weather manager for this dimension");
+							return;
+						}
 						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "killing all storms");
-						List<StormObject> listStorms = wm.getStormObjects();
+						List<StormObject> listStorms = new java.util.ArrayList<StormObject>(wm.getStormObjects());
 						for (int i = 0; i < listStorms.size(); i++) {
 							StormObject so = listStorms.get(i);
 							Weather.dbg("force killing storm ID: " + so.ID);
@@ -60,9 +91,13 @@ public class CommandWeather2 extends CommandBase {
 							wm.removeStormObject(so.ID);
 							*/
 						}
-					} else if (var2[1].equals("create") || var2[1].equals("spawn")) {
+					} else if (var2.length > 1 && (var2[1].equals("create") || var2[1].equals("spawn"))) {
 						if (var2.length > 2) {
 							WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(player.worldObj.provider.dimensionId);
+							if (wm == null) {
+								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "no weather manager for this dimension");
+								return;
+							}
 							StormObject so = new StormObject(wm);
 							so.layer = 0;
 							so.userSpawnedFor = CoroUtilEntity.getName(player);
@@ -118,9 +153,6 @@ public class CommandWeather2 extends CommandBase {
 							} else if (var2[2].equalsIgnoreCase("C5") || var2[2].equalsIgnoreCase("hurricane")) {
 								so.stormType = StormObject.TYPE_WATER;
 								so.levelCurIntensityStage = StormObject.STATE_STAGE5;
-							} else if (var2[2].equalsIgnoreCase("hurricane")) {
-								so.stormType = StormObject.TYPE_WATER;
-								so.levelCurIntensityStage = StormObject.STATE_STAGE5;
 							} else if (var2[2].equalsIgnoreCase("full")) {
 								//needs code to somehow guarantee it will build to max stage
 								so.levelCurIntensityStage = StormObject.STATE_THUNDER;
@@ -143,7 +175,7 @@ public class CommandWeather2 extends CommandBase {
 						} else {
 							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
 						}
-					} else if (var2[1].equals("help")) {
+					} else if (var2.length > 1 && var2[1].equals("help")) {
 						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
 					} else {
 						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
@@ -154,7 +186,7 @@ public class CommandWeather2 extends CommandBase {
 			}
 		} catch (Exception ex) {
 			System.out.println("Exception handling Weather2 command");
-			CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
+			sendMsg(var1, helpMsgStorm);
 			ex.printStackTrace();
 		}
 		
@@ -168,7 +200,25 @@ public class CommandWeather2 extends CommandBase {
 
 	@Override
 	public String getCommandUsage(ICommandSender icommandsender) {
-		return "";
+		return "/weather2 " + HELP_MSG;
+	}
+	
+	@Override
+	public List addTabCompletionOptions(ICommandSender sender, String[] args) {
+		if (args.length == 1) {
+			return CommandBase.getListOfStringsMatchingLastWord(args, "storm", "volcano");
+		} else if (args.length == 2) {
+			if (args[0].equalsIgnoreCase("storm")) {
+				return CommandBase.getListOfStringsMatchingLastWord(args, "create", "spawn", "killall", "help");
+			} else if (args[0].equalsIgnoreCase("volcano")) {
+				return CommandBase.getListOfStringsMatchingLastWord(args, "create");
+			}
+		} else if (args.length == 3 && args[0].equalsIgnoreCase("storm") && (args[1].equalsIgnoreCase("create") || args[1].equalsIgnoreCase("spawn"))) {
+			return CommandBase.getListOfStringsMatchingLastWord(args, "rain", "thunder", "wind", "spout", "hail", "F0", "F1", "F2", "F3", "F4", "F5", "C0", "C1", "C2", "C3", "C4", "C5", "hurricane", "full", "test");
+		} else if (args.length == 4 && args[0].equalsIgnoreCase("storm")) {
+			return CommandBase.getListOfStringsMatchingLastWord(args, "alwaysProgress");
+		}
+		return null;
 	}
 
 }

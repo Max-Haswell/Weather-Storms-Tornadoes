@@ -1,12 +1,6 @@
 package weather2.util;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Field;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.net.URLConnection;
-import java.net.URLStreamHandler;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -197,36 +191,5 @@ public class WeatherUtilSound {
     		//third note: continued issue was where other methods call setVolume, since getSoundSystem is reflectionless, just force it to be called whenever something wants to setVolume or play special sound way
         }*/
     }
-    
-    private static URL getURLForSoundResource(final ResourceLocation p_148612_0_)
-    {
-        String s = String.format("%s:%s:%s", new Object[] {"mcsounddomain", p_148612_0_.getResourceDomain(), p_148612_0_.getResourcePath()});
-        URLStreamHandler urlstreamhandler = new URLStreamHandler()
-        {
-            private static final String __OBFID = "CL_00001143";
-            protected URLConnection openConnection(final URL par1URL)
-            {
-                return new URLConnection(par1URL)
-                {
-                    private static final String __OBFID = "CL_00001144";
-                    public void connect() {}
-                    public InputStream getInputStream() throws IOException
-                    {
-                        return Minecraft.getMinecraft().getResourceManager().getResource(p_148612_0_).getInputStream();
-                    }
-                };
-            }
-        };
-
-        try
-        {
-            return new URL((URL)null, s, urlstreamhandler);
-        }
-        catch (MalformedURLException malformedurlexception)
-        {
-            throw new Error("TODO: Sanely handle url exception! :D");
-        }
-    }
-	
     
 }
