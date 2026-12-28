@@ -224,14 +224,10 @@ public class WeatherUtilEntity {
 	 */
 	public static boolean isSkyVisible(World parWorld, int x, int z, int fromY) {
 		if (parWorld.getHeightValue(x, z) < fromY + 1) {
-			int top = Math.min(255, fromY + 48);
-			for (int y = fromY; y <= top; y++) {
-				Block block = parWorld.getBlock(x, y, z);
-				if (block != Blocks.air && block.getCollisionBoundingBox(parWorld, x, y, z) != null) {
-					return false;
-				}
-			}
-			return true;
+			//raycast up the column: hits bounding boxes of transparent-but-solid blocks (glass), which the heightmap ignores
+			Vec3 bottom = Vec3.createVectorHelper(x + 0.5D, fromY, z + 0.5D);
+			Vec3 top = Vec3.createVectorHelper(x + 0.5D, Math.min(255, fromY + 48), z + 0.5D);
+			return parWorld.rayTraceBlocks(bottom, top) == null;
 		}
 		return false;
 	}
