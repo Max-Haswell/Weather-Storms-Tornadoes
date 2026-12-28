@@ -14,7 +14,7 @@ Requirements
 ------------
 - Minecraft **1.7.10**, Forge **10.13.0.1180** or newer (1.7.10 family)
 - Java 7/8 (ForgeGradle 1.2 era toolchain; modern JDKs cannot run this build)
-- CoroUtil is **embedded** in this mod since v1.1 (see below) — no separate CoroUtil jar needed
+- CoroUtil is **embedded** in this mod since v2 (see below) — no separate CoroUtil jar needed
 
 Building
 --------
@@ -40,7 +40,7 @@ Usage
 
 Embedded CoroUtil
 -----------------
-Since v1.1 the sources of [CoroUtil](https://github.com/Corosauce/CoroUtil/tree/master)
+Since v2 the sources of [CoroUtil](https://github.com/Corosauce/CoroUtil/tree/master)
 (the 1.7.10 line: branch `master` @ `1c98e58`, v1.1.4) are vendored into this repository
 under `src/main/java` (packages `CoroUtil`, `extendedrenderer`, `modconfig`, `CoroPets`,
 `build`) together with its `assets/*` resources, and `mcmod.info` carries both the
@@ -58,7 +58,7 @@ Notes:
 
 Status / license
 ----------------
-This fork's releases: **v1** (first release, based on the historical snapshot v2.3.20 from December 2017) and **v1.1** (CoroUtil embedded, single self-contained jar). Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on tag push with JDK 8 + Gradle 2.7 + ForgeGradle 1.2 and published as GitHub releases.
+This fork uses simple sequential release versions: **v1** (first release, based on the historical snapshot v2.3.20 from December 2017) and **v2** (CoroUtil embedded, single self-contained jar — one artifact, one version number for the mod and its embedded library). Releases are built automatically by GitHub Actions (`.github/workflows/release.yml`) on tag push with JDK 8 + Gradle 2.7 + ForgeGradle 1.2 and published as GitHub releases.
 No license file is included in this repository — all rights remain with the original author
 (Corosus / Corosauce), including the embedded CoroUtil sources. See `ANALYSIS.md` for a full
 code analysis and a list of fixes applied to this snapshot (NPE in dimension deregistration,

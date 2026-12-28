@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v1.1" // this fork: v1 = first release, v1.1 = CoroUtil embedded
+version = "v2" // this fork uses simple sequential versions: v1 = first release, v2 = CoroUtil embedded
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 
