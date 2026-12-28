@@ -16,19 +16,19 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout Weather2
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # CoroUtil's master branch is the frozen 1.7.10 line (version 1.1.4,
       # Minecraft 1.7.10-10.13.0.1180) that this mod was built against.
       - name: Checkout CoroUtil (1.7.10 line)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: Corosauce/CoroUtil
           ref: 1c98e580981c968357e5cd1241410b9b13451270
           path: CoroUtil
 
       - name: Set up JDK 8
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '8'
@@ -44,18 +44,53 @@ jobs:
       # (Maven Central now requires https); point its copy at https in CI only.
       - name: Use https repositories for the CoroUtil build
         run: |
-          sed -i 's|http://files.minecraftforge.net|https://files.minecraftforge.net|g' CoroUtil/build.gradle
+          sed -i 's|http://files.minecraftforge.net/maven|https://maven.minecraftforge.net|g' CoroUtil/build.gradle
           sed -i 's|mavenCentral()|maven { url "https://repo1.maven.org/maven2" }|' CoroUtil/build.gradle
+
+      - name: Prepare build-log reporter
+        run: |
+          cat > /tmp/report.py <<'EOF'
+          import sys
+          path, title = sys.argv[1], sys.argv[2]
+          try:
+              lines = open(path, errors='ignore').read().splitlines()
+          except Exception as e:
+              lines = [str(e)]
+          tail = '\n'.join(lines[-160:])
+          for i in range(0, len(tail), 1500):
+              chunk = tail[i:i+1500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::error title=%s (part %d)::%s' % (title, i // 1500 + 1, chunk))
+          EOF
 
       - name: Build CoroUtil
         working-directory: CoroUtil
-        run: gradle setupCIWorkspace build --stacktrace
+        run: |
+          set +e
+          gradle setupCIWorkspace build --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/coro-build.log"
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then python3 /tmp/report.py "$GITHUB_WORKSPACE/coro-build.log" "CoroUtil-build-failed"; fi
+          exit $code
 
       - name: Build Weather2
-        run: gradle setupCIWorkspace build --stacktrace -PcoroutilDir=$PWD/CoroUtil/build/classes/main/
+        run: |
+          set +e
+          gradle setupCIWorkspace build --stacktrace -PcoroutilDir=$PWD/CoroUtil/build/classes/main/ 2>&1 | tee "$GITHUB_WORKSPACE/weather-build.log"
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then python3 /tmp/report.py "$GITHUB_WORKSPACE/weather-build.log" "Weather2-build-failed"; fi
+          exit $code
 
       - name: List artifacts
         run: ls -la build/libs/
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            coro-build.log
+            weather-build.log
+          if-no-files-found: ignore
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
