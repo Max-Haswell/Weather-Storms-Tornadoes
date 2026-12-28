@@ -213,7 +213,7 @@ public class WeatherManagerBase {
 		for (int i = 0; i < getStormObjects().size(); i++) {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
-			double distSq = storm.pos.distanceToSquared(parPos);
+			double distSq = storm.pos.distanceToSquared(parPos.xCoord, parPos.yCoord, parPos.zCoord);
 			/*if (getWorld().isRemote) {
 				System.out.println("close storm candidate: " + dist + " - " + storm.state + " - " + storm.attrib_rain);
 			}*/
@@ -235,7 +235,7 @@ public class WeatherManagerBase {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
 			
-			if (storm.pos.distanceToSquared(parPos) < maxDist * maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
+			if (storm.pos.distanceToSquared(parPos.xCoord, parPos.yCoord, parPos.zCoord) < maxDist * maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
 				storms.add(storm);
 			}
 		}

@@ -6,7 +6,6 @@ import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.Vec3;
 import weather2.volcano.VolcanoObject;
 import weather2.weathersystem.WeatherManagerServer;
@@ -27,7 +26,8 @@ public class CommandWeather2 extends CommandBase {
 		if (sender instanceof EntityPlayerMP) {
 			CoroUtil.sendPlayerMsg((EntityPlayerMP)sender, msg);
 		} else {
-			sender.func_145747_a(new ChatComponentText(msg));
+			//console/RCON sender (no player to send a chat message to): log it on the server console
+			System.out.println("[Weather2] " + msg);
 		}
 	}
 	

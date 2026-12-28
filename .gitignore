@@ -20,3 +20,7 @@ build
 # other
 eclipse
 run
+
+# python (CI helper script)
+__pycache__/
+*.pyc
