@@ -213,7 +213,7 @@ public class WeatherManagerBase {
 		for (int i = 0; i < getStormObjects().size(); i++) {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
-			double distSq = storm.pos.distanceToSquared(parPos.xCoord, parPos.yCoord, parPos.zCoord);
+			double distSq = storm.pos.squareDistanceTo(parPos) // Vec3 in MC 1.7.10: squareDistanceTo (distanceToSquared is 1.8+);
 			/*if (getWorld().isRemote) {
 				System.out.println("close storm candidate: " + dist + " - " + storm.state + " - " + storm.attrib_rain);
 			}*/
@@ -235,7 +235,7 @@ public class WeatherManagerBase {
 			StormObject storm = getStormObjects().get(i);
 			if (storm.isDead) continue;
 			
-			if (storm.pos.distanceToSquared(parPos.xCoord, parPos.yCoord, parPos.zCoord) < maxDist * maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
+			if (storm.pos.squareDistanceTo(parPos) // Vec3 in MC 1.7.10: squareDistanceTo (distanceToSquared is 1.8+) < maxDist * maxDist && (storm.attrib_precipitation || storm.levelCurIntensityStage > StormObject.STATE_NORMAL)) {
 				storms.add(storm);
 			}
 		}
