@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v10" // sequential: v1..v3 base/shelter, v4 no block damage, v5 scuff, v6 fsync save, v7-v9 scatter plants+RU gui, v10 mcmod.info+lang
+version = "v11" // sequential: v1..v3, v4 no block dmg, v5 scuff, v6 fsync, v7-v9 plants+RU gui, v10 mcmod+lang, v11 display name+single mcmod entry
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 

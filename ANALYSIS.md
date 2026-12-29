@@ -571,3 +571,20 @@ assets/weather2/lang/en_US.lang и ru_RU.lang с ключами tile.weather2:<�
 на русский, заодно переведены и вычисляемые, но сейчас не рисуемые строки серьёзности шторма
 (Growing/Dying, F5 Tornado, Hurricane и т.д.) — чтобы не светились английским, если рендер
 разкомментируют.
+
+---
+
+## 23. Имя мода «Weather Storms Tornadoes» везде + один mcmod.info с логотипом (v11)
+
+Владелец указал: отображаемое имя мода должно быть «Weather Storms Tornadoes». Старое
+«Localized Weather & Storms» при установке блока показывал именно mcmod.info (имя оттуда
+берут подсказки типа WAILA и карточка в списке модов). Теперь имя согласовано во всех трёх
+местах: @Mod(name), mcmod.info(name) и вкладка креатива через lang-ключ itemGroup.Weather2
+(внутренний id вкладки «Weather2» не менялся).
+
+По уточнению владельца mcmod.info снова содержит одну запись — только основного мода:
+version/mcversion токены, url = репозиторий форка, logoFile = logo.png (сгенерированная
+эмблема торнадо в assets/weather2/logo.png, ужатая до 256x256), authorList = Max_Haswell,
+credits = авторы оригинала (Corosus; библиотека CoroUtil — Corosauce при участии
+CordonFreeman). Записи вложенных модов (CoroAI, CoroPets и др.) удалены по прямому указанию
+владельца: в списке модов для них опять будут только имя и версия из аннотаций.

@@ -5,3 +5,4 @@ tile.weather2:WeatherForecast.name=Прогноз погоды
 tile.weather2:WeatherMachine.name=Машина погоды (ПКМ — переключение)
 tile.weather2:WeatherDeflector.name=Дефлектор погоды
 tile.weather2:Anemometer.name=Анемометр
+itemGroup.Weather2=Weather Storms Tornadoes
