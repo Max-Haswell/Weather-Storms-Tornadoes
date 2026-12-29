@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v4" // simple sequential versions: v1 first release, v2 CoroUtil embedded, v3 shelter fix, v4 blocks not damaged by default
+version = "v5" // simple sequential versions: v1 first, v2 CoroUtil embedded, v3 shelter fix, v4 no block damage by default, v5 grass-to-dirt scuffing
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 

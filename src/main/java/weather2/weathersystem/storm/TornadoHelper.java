@@ -100,6 +100,32 @@ public class TornadoHelper {
         //int spawnYOffset = (int) storm.currentTopYBlock;
         int spawnYOffset = (int) storm.posBaseFormationPos.yCoord;
 
+        //tornado scuffs the ground it passes over: surface grass turns to dirt, like sheep grazing it away
+        //(independent of block grabbing, which is off by default; old grass->dirt conversion inside the
+        //grab loop below no longer runs when grabbing is disabled, hence this separate pass)
+        if (!parWorld.isRemote && ConfigMisc.Storm_Tornado_TurnGrassToDirt && storm.stormType != storm.TYPE_WATER)
+        {
+            int scuffRadius = Math.min(14, tornadoBaseSize / 4 + 2);
+            int cx = MathHelper.floor_double(storm.pos.xCoord);
+            int cz = MathHelper.floor_double(storm.pos.zCoord);
+            for (int dx = -scuffRadius; dx <= scuffRadius; dx++)
+            {
+                for (int dz = -scuffRadius; dz <= scuffRadius; dz++)
+                {
+                    if (dx * dx + dz * dz > scuffRadius * scuffRadius) continue;
+                    if (rand.nextInt(2) != 0) continue;
+                    int x = cx + dx;
+                    int z = cz + dz;
+                    int y = parWorld.getHeightValue(x, z) - 1;
+                    if (y < 0 || y > 255) continue;
+                    if (parWorld.getBlock(x, y, z) == Blocks.grass && parWorld.getBlockMetadata(x, y, z) == 0)
+                    {
+                        parWorld.setBlock(x, y, z, Blocks.dirt);
+                    }
+                }
+            }
+        }
+
         if (!parWorld.isRemote && ConfigMisc.Storm_Tornado_grabBlocks/*getStorm().grabsBlocks*/)
         {
             int yStart = 00;
