@@ -1,0 +1,91 @@
+name: Rename published release assets
+
+# Maintenance tool (manual dispatch only): GitHub cannot rename a release
+# asset in place, so for each selected tag this downloads the jar published
+# as weather2-1.7.10-vN.jar, uploads a copy named
+# Weather.Storms.Tornadoes-vN.jar, verifies the new asset size, updates the
+# release-notes filename references, and only then deletes the old asset.
+# Idempotent: already-renamed releases are skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to rename (e.g. v4), or "all" for every vN release'
+        required: true
+        default: 'all'
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG_INPUT: ${{ inputs.tag }}
+    steps:
+      - name: Rename jar assets to Weather.Storms.Tornadoes-vN.jar
+        run: |
+          set -uo pipefail
+          REPO="$GITHUB_REPOSITORY"
+
+          process_tag() {
+            local tag="$1"
+            local old_name="weather2-1.7.10-${tag}.jar"
+            local new_name="Weather.Storms.Tornadoes-${tag}.jar"
+            echo "=== $tag: $old_name -> $new_name ==="
+
+            local rel
+            rel=$(gh api "repos/$REPO/releases/tags/$tag" 2>/dev/null) || { echo "release $tag not found, skipped"; return 0; }
+            local old_id old_size new_id
+            old_id=$(printf '%s' "$rel" | jq -r --arg n "$old_name" '.assets[] | select(.name==$n) | .id' | head -n 1)
+            old_size=$(printf '%s' "$rel" | jq -r --arg n "$old_name" '.assets[] | select(.name==$n) | .size' | head -n 1)
+            new_id=$(printf '%s' "$rel" | jq -r --arg n "$new_name" '.assets[] | select(.name==$n) | .id' | head -n 1)
+
+            if [ -z "$old_id" ]; then
+              if [ -n "$new_id" ]; then echo "already renamed, skipped"; else echo "no matching asset found, skipped"; fi
+              return 0
+            fi
+
+            local dir="/tmp/rename-$tag"
+            mkdir -p "$dir" && cd "$dir" || return 1
+            gh release download "$tag" --repo "$REPO" -p "$old_name" -D . || return 1
+            local got
+            got=$(stat -c%s "$old_name")
+            [ "$got" = "$old_size" ] || { echo "download size mismatch: got $got want $old_size, aborted"; return 1; }
+            cp "$old_name" "$new_name"
+
+            if [ -z "$new_id" ]; then
+              gh release upload "$tag" "$new_name" --repo "$REPO" || return 1
+            else
+              echo "new asset already present, skipping upload"
+            fi
+
+            rel=$(gh api "repos/$REPO/releases/tags/$tag") || return 1
+            local new_size
+            new_size=$(printf '%s' "$rel" | jq -r --arg n "$new_name" '.assets[] | select(.name==$n) | .size' | head -n 1)
+            [ "$new_size" = "$old_size" ] || { echo "new asset size mismatch: $new_size vs $old_size, old asset kept"; return 1; }
+
+            gh release view "$tag" --repo "$REPO" --json body -q .body > body.md || true
+            if [ -s body.md ]; then
+              sed -i "s/weather2-1\\.7\\.10-${tag}\\.jar/Weather.Storms.Tornadoes-${tag}.jar/g" body.md
+              gh release edit "$tag" --repo "$REPO" --notes-file body.md || return 1
+            fi
+
+            gh api -X DELETE "repos/$REPO/releases/assets/$old_id" || return 1
+            echo "OK $tag renamed to $new_name"
+          }
+
+          if [ "$TAG_INPUT" = "all" ]; then
+            mapfile -t TAGS < <(gh release list --repo "$REPO" --limit 100 --json tagName -q '.[].tagName' | grep -E '^v[0-9]+$' | sort -V)
+          else
+            TAGS=("$TAG_INPUT")
+          fi
+          echo "processing tags: ${TAGS[*]}"
+
+          fail=0
+          for t in "${TAGS[@]}"; do
+            process_tag "$t" || fail=1
+          done
+          exit "$fail"
