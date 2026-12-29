@@ -52,6 +52,8 @@ public class ConfigMisc implements IConfigCategory {
 	public static boolean Storm_Tornado_ShelterProtectsFromPull = true;
 	@ConfigComment("Запретить захват сущностей, кроме игроков")
 	public static boolean Storm_Tornado_grabPlayersOnly = false;
+	@ConfigComment("Захватывать выброшенные предметы (EntityItem); переопределяется настройкой только-игроков и чёрным списком")
+	public static boolean Storm_Tornado_grabItems = false;
 	@ConfigComment("Отрывать ли блоки от земли по заданным условиям. По умолчанию ВЫКЛ: торнадо не повреждают и не захватывают блоки; включите (true), чтобы вернуть разрушение блоков")
 	public static boolean Storm_Tornado_grabBlocks = false;
 	@ConfigComment("Где торнадо проходит по поверхности, блоки травы превращаются в землю (как трава под овцами), а не отрываются")

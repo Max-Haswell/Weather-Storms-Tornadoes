@@ -1,6 +1,6 @@
 name: Build and publish release
 
-# Push a tag like v18 (or use "Run workflow" manually) to build a release jar.
+# Push a tag like v19 (or use "Run workflow" manually) to build a release jar.
 # Release title/notes follow the styled format (changes table + installation),
 # see .github/scripts/release_notes.py and ANALYSIS.md section 15.
 # Manual runs only build; the GitHub release is published for tag pushes.

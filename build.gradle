@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v17" // sequential: ..v14 forecast+firenado+wind, v15 fire ttl, v16 names/EF6/tint/blacklist/lifespan/squidnado, v17 RU commands+op-only+EF7-10+handheld sensor
+version = "v18" // sequential: ..v15 fire ttl, v16 names/EF6/tint/blacklist/lifespan/squidnado, v17 RU commands+op-only+EF7-10+sensor, v18 1.12.2 audit backports
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 

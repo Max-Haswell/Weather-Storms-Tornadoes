@@ -36,6 +36,7 @@ public class WeatherUtilEntity {
     
     public static float getWeight(Entity entity1, boolean forTornado)
     {
+    	if (entity1 == null) return 1F; //v18 #270-style null guard
     	
     	if (entity1 instanceof IWindHandler) {
     		return ((IWindHandler) entity1).getWindWeight();

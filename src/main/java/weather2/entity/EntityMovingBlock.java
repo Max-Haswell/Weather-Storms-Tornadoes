@@ -462,7 +462,8 @@ public class EntityMovingBlock extends Entity implements IEntityAdditionalSpawnD
     @Override
     protected void writeEntityToNBT(NBTTagCompound var1)
     {
-        var1.setString("Tile", Block.blockRegistry.getNameForObject(tile));
+        String tileName = tile == null ? null : Block.blockRegistry.getNameForObject(tile);
+        var1.setString("Tile", tileName == null ? "minecraft:air" : tileName); //v18 #258 guard
         var1.setByte("Metadata", (byte)this.metadata);
         var1.setInteger("blocktype", type);
         NBTTagCompound var2 = new NBTTagCompound();
@@ -533,14 +534,16 @@ public class EntityMovingBlock extends Entity implements IEntityAdditionalSpawnD
     @Override
     public void writeSpawnData(ByteBuf data)
     {
-    	ByteBufUtils.writeUTF8String(data, Block.blockRegistry.getNameForObject(tile));
+    	String tileName = tile == null ? null : Block.blockRegistry.getNameForObject(tile);
+    	ByteBufUtils.writeUTF8String(data, tileName == null ? "minecraft:air" : tileName); //v18 #258 null-tile guard
         data.writeInt(metadata);
     }
 
     @Override
     public void readSpawnData(ByteBuf data)
     {
-    	tile = (Block)Block.blockRegistry.getObject(ByteBufUtils.readUTF8String(data));
+    	Object tileObj = Block.blockRegistry.getObject(ByteBufUtils.readUTF8String(data));
+    	tile = tileObj == null ? Blocks.air : (Block)tileObj; //v18 #258 unknown block -> air instead of null
         metadata = data.readInt();
     }
 }

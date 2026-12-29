@@ -34,7 +34,9 @@ public class TileEntityWeatherForecast extends TileEntity
     {
     	if (worldObj.isRemote) {
     		if (worldObj.getTotalWorldTime() % 200 == 0) {
-    			lastTickStormObject = ClientTickHandler.weatherManager.getClosestStorm(Vec3.createVectorHelper(xCoord, StormObject.layers.get(0), zCoord), 1024, StormObject.STATE_THUNDER, true);
+    			ClientTickHandler.checkClientWeather(); //v18 race guard (1.12.x 41c505d): manager may not exist yet on slow clients
+			if (ClientTickHandler.weatherManager == null) return;
+			lastTickStormObject = ClientTickHandler.weatherManager.getClosestStorm(Vec3.createVectorHelper(xCoord, StormObject.layers.get(0), zCoord), 1024, StormObject.STATE_THUNDER, true);
     			
     			storms = ClientTickHandler.weatherManager.getStormsAround(Vec3.createVectorHelper(xCoord, StormObject.layers.get(0), zCoord), 1024);
 			//v14: 1.20.1-style forecast - estimated tornado chance from nearby land storms (stage + intensity, distance-decayed)

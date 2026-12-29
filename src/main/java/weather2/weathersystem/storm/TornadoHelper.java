@@ -8,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -654,7 +655,9 @@ public class TornadoHelper {
                                         entity1.fallDistance = 0F;
                                     }*/
                         		//}
-                        	} else if (entity1 instanceof EntityLivingBase && WeatherUtilEntity.isEntityOutside(entity1, true) && isExposedToStormPull(entity1)) {//OldUtil.canVecSeeCoords(parWorld, storm.pos, entity1.posX, entity1.posY, entity1.posZ)/*OldUtil.canEntSeeCoords(entity1, entity.posX, entity.posY + 80, entity.posZ)*/) {
+                        	} else if (entity1 instanceof EntityItem && ConfigMisc.Storm_Tornado_grabItems) { //v18 ported from 1.12.x: opt-in item grabbing
+	                        	if (isExposedToStormPull(entity1)) { storm.spinEntity(entity1); foundEnt = true; }
+	                        } else if (entity1 instanceof EntityLivingBase && WeatherUtilEntity.isEntityOutside(entity1, true) && isExposedToStormPull(entity1)) {//OldUtil.canVecSeeCoords(parWorld, storm.pos, entity1.posX, entity1.posY, entity1.posZ)/*OldUtil.canEntSeeCoords(entity1, entity.posX, entity.posY + 80, entity.posZ)*/) {
                         		//trying only server side to fix warp back issue (which might mean client and server are mismatching for some rules)
                         		//if (!entity1.worldObj.isRemote) {
 	                        		storm.spinEntity(entity1);
