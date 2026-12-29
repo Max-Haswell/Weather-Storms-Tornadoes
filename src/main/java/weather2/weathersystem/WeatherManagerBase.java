@@ -28,6 +28,9 @@ public class WeatherManagerBase {
 	
 	public int dim;
 	
+	//set once when fsync of the weather save file fails (refused by some filesystems)
+	private static boolean syncFailureWarned = false;
+	
 	//storms
 	private List<StormObject> listStormObjects = new ArrayList<StormObject>();
 	public HashMap<Long, StormObject> lookupStormObjectsByID = new HashMap<Long, StormObject>();
@@ -278,7 +281,18 @@ public class WeatherManagerBase {
 			File dataFile = new File(saveFolder + "WeatherData_" + dim + ".dat");
 			fos = new FileOutputStream(tmpFile);
 	    	CompressedStreamTools.writeCompressed(mainNBT, fos);
-	    	fos.getFD().sync();
+	    	try {
+	    		fos.getFD().sync();
+	    	} catch (java.io.IOException syncEx) {
+	    		//fsync is only durability hardening (power-loss safety): on filesystems that refuse
+	    		//it with SyncFailedException (e.g. some Windows volumes) the written data is still
+	    		//valid, so warn once and continue to close+rename instead of aborting the save
+	    		//and spamming a stack trace on every autosave of every dimension
+	    		if (!syncFailureWarned) {
+	    			syncFailureWarned = true;
+	    			Weather.dbg("Weather2 WARNING!!! could not fsync temp save file (" + syncEx + "), continuing without forced disk flush: " + tmpFile.getAbsolutePath());
+	    		}
+	    	}
 	    	fos.close();
 	    	fos = null;
 	    	if (dataFile.exists() && !dataFile.delete()) {
