@@ -52,19 +52,19 @@ public class BlockWeatherMachine extends BlockContainer
 	    	
 	    	if (tEnt instanceof TileEntityWeatherMachine) {
 	    		((TileEntityWeatherMachine) tEnt).cycleWeatherType();
-	    		String msg = "rain";
+	    		String msg = "дождь";
 	    		if (((TileEntityWeatherMachine) tEnt).weatherType == 2) {
-	    			msg = "Lightning";
+	    			msg = "гроза";
 	    		} else if (((TileEntityWeatherMachine) tEnt).weatherType == 3) {
-	    			msg = "High wind";
+	    			msg = "сильный ветер";
 	    		} else if (((TileEntityWeatherMachine) tEnt).weatherType == 4) {
-	    			msg = "Hail";
+	    			msg = "град";
 	    		} else if (((TileEntityWeatherMachine) tEnt).weatherType == 5) {
-	    			msg = "F1 tornado";
+	    			msg = "торнадо F1";
 	    		} else if (((TileEntityWeatherMachine) tEnt).weatherType == 6) {
-	    			msg = "Stage 1 Tropical Cyclone";
+	    			msg = "тропический циклон, стадия 1";
 	    		}
-	    		CoroUtil.sendPlayerMsg((EntityPlayerMP) par5EntityPlayer, "Weather Machine set to " + msg);
+	    		CoroUtil.sendPlayerMsg((EntityPlayerMP) par5EntityPlayer, "Машина погоды: " + msg);
 	    		return true;
 	    	}
     	}
