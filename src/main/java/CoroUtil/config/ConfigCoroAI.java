@@ -20,7 +20,7 @@ public class ConfigCoroAI implements IConfigCategory {
 	
 	public static boolean PFQueueDebug = false;
 	
-	@ConfigComment("Test admin thing for kcauldron issues, kills zombies a bit after sunrise every cleanupStrayMobsDayRate days")
+	@ConfigComment("Тестовая админская вещь для проблем KCauldron: убивает зомби вскоре после рассвета каждые cleanupStrayMobsDayRate дней")
 	public static boolean cleanupStrayMobs = false;
 	
 	public static int cleanupStrayMobsDayRate = 5;

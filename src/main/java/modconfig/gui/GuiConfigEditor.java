@@ -103,7 +103,7 @@ public class GuiConfigEditor extends GuiScreen
     	
     	drawGuiContainerClippingScrollLayer(0, 0, 0);
     	
-    	this.drawString(this.fontRendererObj, "Config for: " + getCategory(), startX + 10, startY + 10, 16777215);
+    	this.drawString(this.fontRendererObj, "Конфиг: " + getCategory(), startX + 10, startY + 10, 16777215);
     	this.drawString(this.fontRendererObj, (curIndex+1) + "/" + ConfigMod.liveEditConfigs.size(), startX + xSize - 60, startY + 10, 16777215);
     	
     	//this.textboxWorldName.drawTextBox();
@@ -171,7 +171,7 @@ public class GuiConfigEditor extends GuiScreen
         
         if (data != null) {
         	
-        	this.drawString(this.fontRenderer, "Config for: " + data.configInstance.getCategory(), startX + 10, startY - 10, 16777215);
+        	this.drawString(this.fontRenderer, "Конфиг: " + data.configInstance.getCategory(), startX + 10, startY - 10, 16777215);
         	
         	Iterator it = data.valsInteger.entrySet().iterator();
         	int pos = 0;
@@ -274,13 +274,13 @@ public class GuiConfigEditor extends GuiScreen
         //this.buttonList.add(new GuiButton(G_RESET, startX + xSize - (buttonWidth + paddingSize) * 3, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Reset"));
         this.buttonList.add(new GuiButton(G_MODPREV, startX + xSize - (navWidth + 22) * 2, startY + paddingSize - 3, navWidth, navHeight, "<"));
         this.buttonList.add(new GuiButton(G_MODNEXT, startX + xSize - (navWidth + paddingSize) * 1, startY + paddingSize - 3, navWidth, navHeight, ">"));
-        this.buttonList.add(new GuiButton(G_SAVE, startX + xSize - (buttonWidth + paddingSize) * 2, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Save"));
-        this.buttonList.add(new GuiButton(G_CLOSE, startX + xSize - (buttonWidth + paddingSize) * 1, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Close"));
+        this.buttonList.add(new GuiButton(G_SAVE, startX + xSize - (buttonWidth + paddingSize) * 2, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Сохранить"));
+        this.buttonList.add(new GuiButton(G_CLOSE, startX + xSize - (buttonWidth + paddingSize) * 1, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Закрыть"));
         
         if (mc.isSingleplayer()) {
         	clientMode = false;
         } else {
-        	this.buttonList.add(new GuiButton(G_CONFIGMODE, startX + xSize - (buttonWidth + paddingSize) * 3, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Mode: " + (clientMode ? "Local" : "Remote")));
+        	this.buttonList.add(new GuiButton(G_CONFIGMODE, startX + xSize - (buttonWidth + paddingSize) * 3, startY + ySize - buttonHeight - paddingSize, buttonWidth, buttonHeight, "Режим: " + (clientMode ? "Локальный" : "Удалённый")));
         }
         
         

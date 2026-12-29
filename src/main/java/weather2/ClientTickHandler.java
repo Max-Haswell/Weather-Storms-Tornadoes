@@ -54,7 +54,7 @@ public class ClientTickHandler
             int j = scaledresolution.getScaledHeight();
     		int k = Mouse.getX() * i / mc.displayWidth;
             int l = j - Mouse.getY() * j / mc.displayHeight - 1;
-    		configButton = new GuiButton(0, (i/2)-100, 0, 200, 20, "Weather2 Config (unpauses game)");
+    		configButton = new GuiButton(0, (i/2)-100, 0, 200, 20, "Конфиг Weather2 (снимает паузу)");
     		configButton.drawButton(mc, k, l);
     		
     		if (k >= configButton.xPosition && l >= configButton.yPosition && k < configButton.xPosition + 200 && l < configButton.yPosition + 20) {

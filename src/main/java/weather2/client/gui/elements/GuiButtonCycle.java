@@ -61,7 +61,28 @@ public class GuiButtonCycle extends GuiButton
     }
     
     public String getDisplayString() {
-    	return listDescEntries.get(index);
+    	String str = listDescEntries.get(index);
+    	//display-only Russian localization: the list values themselves are a client/server
+    	//protocol (compared via equalsIgnoreCase after index sync) and must stay English
+    	if (str.equals("High")) return "Высокий";
+    	if (str.equals("Medium")) return "Средний";
+    	if (str.equals("Low")) return "Низкий";
+    	if (str.equals("None")) return "Нет";
+    	if (str.equals("Off")) return "Выкл";
+    	if (str.equals("On")) return "Вкл";
+    	if (str.equals("Don't lock")) return "Не блокировать";
+    	if (str.equals("Local Biomes")) return "Локальные биомы";
+    	if (str.equals("Global Overcast")) return "Глоб. облачность";
+    	if (str.equals("Never")) return "Никогда";
+    	if (str.equals("1/2 Day")) return "0,5 дня";
+    	if (str.endsWith(" Days")) {
+    		try {
+    			int days = Integer.parseInt(str.substring(0, str.length() - 5).trim());
+    			return days + (days >= 2 && days <= 4 ? " дня" : " дней");
+    		} catch (Exception ex) { return str; }
+    	}
+    	if (str.endsWith(" Day")) return "1 день";
+    	return str;
     }
 
     /**

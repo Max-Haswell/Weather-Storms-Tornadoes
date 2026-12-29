@@ -43,7 +43,10 @@ public class TornadoHelper {
     
     private Block bopFoliageBlock;
     private Block bopLilyBopBlock;
-    private boolean bopPlantsResolved = false;
+    private Block bopFlowersBlock;
+    private Block hcHerbGardenBlock;
+    private Block hcBerryGardenBlock;
+    private boolean moddedPlantsResolved = false;
     
     //potentially an issue var
     public boolean lastTickPlayerClose;
@@ -478,9 +481,10 @@ public class TornadoHelper {
     }
 
     //the EXACT owner-named list of plants a tornado may rip out whole and fling around (nothing else):
-    //minecraft:tallgrass:1, BiomesOPlenty:foliage:1, BiomesOPlenty:lilyBop:0 and BiomesOPlenty:lilyBop:2.
+    //minecraft:tallgrass:1, yellow_flower, red_flower:0, brown_mushroom, web,
+    //BiomesOPlenty:foliage:1/10, lilyBop:0/2, flowers:0/4, harvestcraft:herbgarden:0, berrygarden:0.
     //Matched by block identity resolved from registry names (no hardcoded block IDs, no hard
-    //dependency on BOP being installed). Add blocks here ONLY when the owner names them.
+    //dependency on the other mods being installed). Add blocks here ONLY when the owner names them.
     public boolean isScatterablePlant(Block block, int meta)
     {
         if (block == Blocks.tallgrass)
@@ -488,26 +492,60 @@ public class TornadoHelper {
             //owner-named: minecraft:tallgrass:1 only (fern/meta 2 deliberately NOT included)
             return meta == 1;
         }
-        resolveBopPlants();
+        if (block == Blocks.yellow_flower)
+        {
+            return meta == 0;
+        }
+        if (block == Blocks.red_flower)
+        {
+            return meta == 0;
+        }
+        if (block == Blocks.brown_mushroom)
+        {
+            return meta == 0;
+        }
+        if (block == Blocks.web)
+        {
+            return meta == 0;
+        }
+        resolveModdedPlants();
         if (block == bopFoliageBlock)
         {
-            return meta == 1;
+            return meta == 1 || meta == 10;
         }
         if (block == bopLilyBopBlock)
         {
             return meta == 0 || meta == 2;
         }
+        if (block == bopFlowersBlock)
+        {
+            return meta == 0 || meta == 4;
+        }
+        if (block == hcHerbGardenBlock)
+        {
+            return meta == 0;
+        }
+        if (block == hcBerryGardenBlock)
+        {
+            return meta == 0;
+        }
         return false;
     }
 
-    private void resolveBopPlants()
+    private void resolveModdedPlants()
     {
-        if (bopPlantsResolved) return;
-        bopPlantsResolved = true;
+        if (moddedPlantsResolved) return;
+        moddedPlantsResolved = true;
         Object foliage = Block.blockRegistry.getObject("BiomesOPlenty:foliage");
         if (foliage instanceof Block) bopFoliageBlock = (Block) foliage;
         Object lily = Block.blockRegistry.getObject("BiomesOPlenty:lilyBop");
         if (lily instanceof Block) bopLilyBopBlock = (Block) lily;
+        Object flowers = Block.blockRegistry.getObject("BiomesOPlenty:flowers");
+        if (flowers instanceof Block) bopFlowersBlock = (Block) flowers;
+        Object herbGarden = Block.blockRegistry.getObject("harvestcraft:herbgarden");
+        if (herbGarden instanceof Block) hcHerbGardenBlock = (Block) herbGarden;
+        Object berryGarden = Block.blockRegistry.getObject("harvestcraft:berrygarden");
+        if (berryGarden instanceof Block) hcBerryGardenBlock = (Block) berryGarden;
     }
 
     public boolean canGrab(World parWorld, Block blockID)

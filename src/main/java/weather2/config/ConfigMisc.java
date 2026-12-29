@@ -25,68 +25,68 @@ public class ConfigMisc implements IConfigCategory {
 	public static boolean consoleDebug = false;
 	
 	//Weather
-	@ConfigComment("If true, lets server side do vanilla weather rules, weather2 will only make storms when server side says 'rain' is on")
+	@ConfigComment("Если включено, сервер применяет ванильные правила погоды, а weather2 создаёт штормы только когда на сервере включён дождь")
 	public static boolean overcastMode = false;
-	@ConfigComment("Used if overcastMode is off, 1 = lock weather on, 0 = lock weather off, -1 = dont lock anything, let server do whatever")
+	@ConfigComment("Используется, если overcastMode выключен: 1 = зафиксировать погоду включённой, 0 = зафиксировать выключенной, -1 = не фиксировать, пусть сервер делает что хочет")
 	public static int lockServerWeatherMode = 0; //is only used if overcastMode is off
 	public static boolean preventServerThunderstorms = true;
 	
 	//Server tick rates
-	@ConfigComment("How often in ticks the clients should check the server's weather status")
+	@ConfigComment("Как часто в тиках клиенты проверяют состояние погоды на сервере")
 	public static int tickerRateSyncWeatherCheckVanilla = 400;
-	@ConfigComment("How often in ticks to sync low-wind storm data between server and clients. Might want to increase this for dedicated servers.")
+	@ConfigComment("Как часто в тиках синхронизируются данные слабых штормов между сервером и клиентами. Для выделенных серверов может стоит увеличить.")
 	public static int tickerRateSyncWeatherLowWind = 40;
-	@ConfigComment("How often in ticks to sync high-wind storm data between server and clients. Might want to increase this for dedicated servers.")
+	@ConfigComment("Как часто в тиках синхронизируются данные сильных штормов между сервером и клиентами. Для выделенных серверов может стоит увеличить.")
 	public static int tickerRateSyncWeatherHighWind = 2;
-	@ConfigComment("How often in ticks to sync volcano data between server and clients.")
+	@ConfigComment("Как часто в тиках синхронизируются данные вулканов между сервером и клиентами.")
 	public static int tickerRateSyncVolcanos = 40;
-	@ConfigComment("How often in ticks to sync wind data and do other IMC stuff between server and clients.")
+	@ConfigComment("Как часто в тиках синхронизируются данные ветра и прочие IMC-данные между сервером и клиентами.")
 	public static int tickerRateSyncWindAndIMC = 60;
-	@ConfigComment("How often in ticks to run the storm spawn/remove checks. CHANGING THIS WILL CHANGE STORM FREQUENCY BY THE SAME FACTOR e.g. doubling this will make storms twice as rare (but will also take twice as long to 'remove' storms that are 'dead').")
+	@ConfigComment("Как часто в тиках запускаются проверки спауна/удаления штормов. ИЗМЕНЕНИЕ ЭТОГО ЗНАЧЕНИЯ ИЗМЕНИТ ЧАСТОТУ ШТОРМОВ ВО СТОЛЬКО ЖЕ РАЗ: например, удвоение сделает штормы вдвое реже (но и 'мёртвые' штормы будут удаляться вдвое дольше).")
 	public static int tickerRateSyncStormSpawnOrRemoveChecks = 20;
 	
 	//tornado
-	@ConfigComment("Grab player or not")
+	@ConfigComment("Хватать ли игрока вихрем")
 	public static boolean Storm_Tornado_grabPlayer = true;
-	@ConfigComment("Sealed shelters (walls/roof, glass included) between an entity and the tornado funnel block the pull, so occupants are not sucked through solid blocks")
+	@ConfigComment("Герметичные укрытия (стены/крыша, включая стекло) между сущностью и воронкой торнадо блокируют тягу: находящихся внутри не засасывает сквозь твёрдые блоки")
 	public static boolean Storm_Tornado_ShelterProtectsFromPull = true;
-	@ConfigComment("Prevent grabbing of non players")
+	@ConfigComment("Запретить захват сущностей, кроме игроков")
 	public static boolean Storm_Tornado_grabPlayersOnly = false;
-	@ConfigComment("Tear up blocks from the ground based on conditions defined. Default OFF: tornadoes do not damage or grab blocks; set true to restore block destruction")
+	@ConfigComment("Отрывать ли блоки от земли по заданным условиям. По умолчанию ВЫКЛ: торнадо не повреждают и не захватывают блоки; включите (true), чтобы вернуть разрушение блоков")
 	public static boolean Storm_Tornado_grabBlocks = false;
-	@ConfigComment("Where the tornado passes over the surface, grass blocks turn into dirt (like sheep eating grass away) instead of being ripped up")
+	@ConfigComment("Где торнадо проходит по поверхности, блоки травы превращаются в землю (как трава под овцами), а не отрываются")
 	public static boolean Storm_Tornado_TurnGrassToDirt = true;
-	@ConfigComment("Tornadoes rip out and fling around ONLY the owner-named plants (minecraft:tallgrass:1, Biomes O' Plenty foliage:1, lilyBop:0 and lilyBop:2); terrain blocks stay protected by the grabBlocks setting")
+	@ConfigComment("Торнадо отрывает и раскидывает ТОЛЬКО названные владельцем растения: minecraft:tallgrass:1, yellow_flower, red_flower:0, brown_mushroom, web, BiomesOPlenty:foliage:1/10, lilyBop:0/2, flowers:0/4, harvestcraft:herbgarden:0, berrygarden:0; ландшафт защищает настройка grabBlocks")
 	public static boolean Storm_Tornado_ScatterPlants = true;
-	@ConfigComment("Grab blocks based on how well a diamond axe can mine the block, so mostly wooden blocks")
+	@ConfigComment("Захватывать блоки по тому, насколько хорошо их добывает алмазный топор, то есть в основном деревянные")
 	public static boolean Storm_Tornado_GrabCond_StrengthGrabbing = true;
-	@ConfigComment("Use a list of blocks instead of grabbing based on calculated strength of block")
+	@ConfigComment("Использовать список блоков вместо захвата по рассчитанной прочности блока")
 	public static boolean Storm_Tornado_GrabCond_List = false;
 	public static boolean Storm_Tornado_GrabCond_List_PartialMatches = false;
 	//public static boolean Storm_Tornado_GrabCond_List_TrimSpaces = true;
-	@ConfigComment("Treat block grab list as a blacklist instead of whitelist")
+	@ConfigComment("Трактовать список захвата блоков как чёрный список вместо белого")
 	public static boolean Storm_Tornado_GrabListBlacklistMode = false;
 	public static String Storm_Tornado_GrabList = "planks, leaves";
 	public static int Storm_Tornado_maxBlocksPerStorm = 200;
 	public static int Storm_Tornado_maxBlocksGrabbedPerTick = 5;
-	@ConfigComment("How rarely a block will be removed while spinning around a tornado")
+	@ConfigComment("Как редко блок разрушается, пока крутится в торнадо")
 	public static int Storm_Tornado_rarityOfDisintegrate = 15;
 	public static int Storm_Tornado_rarityOfBreakOnFall = 5;
 	@ConfigComment(":D")
 	public static int Storm_Tornado_rarityOfFirenado = -1;
-	@ConfigComment("Prevents tearing up of dirt, grass, sand and logs, overrides all other conditions")
+	@ConfigComment("Запрещает отрывать землю, траву, песок и брёвна, переопределяет все прочие условия")
 	public static boolean Storm_Tornado_RefinedGrabRules = true;
-	@ConfigComment("Make tornados initial heading aimed towards closest player")
+	@ConfigComment("Направлять начальный курс торнадо к ближайшему игроку")
 	public static boolean Storm_Tornado_aimAtPlayerOnSpawn = true;
-	@ConfigComment("Accuracy of tornado aimed at player")
+	@ConfigComment("Точность наведения торнадо на игрока")
 	public static int Storm_Tornado_aimAtPlayerAngleVariance = 5;
-	@ConfigComment("Makes weather boring! or peacefull?")
+	@ConfigComment("Делает погоду скучной! Или мирной?")
 	public static boolean Storm_NoTornadosOrCyclones = false;
 	public static int Storm_OddsTo1OfHighWindWaterSpout = 150;
 	
 	//storm
 	public static boolean Storm_FlyingBlocksHurt = true;
-	@ConfigComment("Maximum possible stormfronts (or, more corrently, cloud formations) per player. Reducing this will improve network bandwidth.")
+	@ConfigComment("Максимум штормовых фронтов (облачных образований) на игрока. Уменьшение улучшит сетевой трафик.")
 	public static int Storm_MaxPerPlayerPerLayer = 20;
 	public static int Storm_Deadly_CollideDistance = 128;
 	public static int Storm_LightningStrikeBaseValueOddsTo1 = 200;

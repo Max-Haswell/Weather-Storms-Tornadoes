@@ -74,10 +74,10 @@ public class GuiEZConfig extends GuiScreen {
 	public static int CMD_SUBGUI_DIMENSIONS = 43;
 	public static int CMD_BUTTON_DIMENSIONS_PREV = 44;
 	public static int CMD_BUTTON_DIMENSIONS_NEXT = 45;
-	public static String GUI_SUBGUI_PERFORMANCE = "Performance";
-	public static String GUI_SUBGUI_COMPATIBILITY = "Compatibility";
-	public static String GUI_SUBGUI_PREFERENCE = "Preference";
-	public static String GUI_SUBGUI_DIMENSIONS = "Dimensions";
+	public static String GUI_SUBGUI_PERFORMANCE = "Эффекты";
+	public static String GUI_SUBGUI_COMPATIBILITY = "Совместимость";
+	public static String GUI_SUBGUI_PREFERENCE = "Настройки";
+	public static String GUI_SUBGUI_DIMENSIONS = "Измерения";
 	
 	//other elements
 	//see WeatherUtilConfig for button id entries
@@ -175,37 +175,37 @@ public class GuiEZConfig extends GuiScreen {
 		int yEleSize = 24;
 		int yEleSize2 = 44;
 		
-		this.drawString(this.fontRendererObj, "Weather2 EZ GUI Configuration" + (guiCur.equals("main") ? "" : " - GUI Tab: " + guiCur), xStart+7, yStart-9, 16777215);
+		this.drawString(this.fontRendererObj, "Конфигурация Weather2" + (guiCur.equals("main") ? "" : " - Вкладка: " + guiCur), xStart+7, yStart-9, 16777215);
 		
 		int yStart2 = yStart + 34;
 		
 		int xOP = 260;
-		String op = "For OP/Singleplayer";
+		String op = "Для OP/сингла";
 		
 		//this.drawString(this.fontRenderer, "Server vals = OPs only", xStart+260, yStart+12, 16777215);
 		
 		this.drawString(this.fontRendererObj, "--------------------------------------------------------", xStart+7, yStart2-3-4, 16777215);
 		
 		if (guiCur.equals(GUI_SUBGUI_PERFORMANCE)) {
-			this.drawString(this.fontRendererObj, "Cloud/Storm effects", xStart+7, yStart2+8, 16777215);
-			this.drawString(this.fontRendererObj, "Nature effects", xStart+7, yStart2+8+yEleSize*1, 16777215);
-			this.drawString(this.fontRendererObj, "Particle precipitation rate", xStart+7, yStart2+8+yEleSize*2, 16777215);
+			this.drawString(this.fontRendererObj, "Эффекты облаков/штормов", xStart+7, yStart2+8, 16777215);
+			this.drawString(this.fontRendererObj, "Природные эффекты", xStart+7, yStart2+8+yEleSize*1, 16777215);
+			this.drawString(this.fontRendererObj, "Частота частиц осадков", xStart+7, yStart2+8+yEleSize*2, 16777215);
 		} else if (guiCur.equals(GUI_SUBGUI_COMPATIBILITY)) {
-			this.drawString(this.fontRendererObj, "Storms when", xStart+7, yStart2+8, 16777215);
-			this.drawString(this.fontRendererObj, "Lock vanilla weather", xStart+7, yStart2+8+yEleSize*1, 16777215);
-			this.drawString(this.fontRendererObj, "Particle precipitation", xStart+7, yStart2+8+yEleSize*2, 16777215);
-			this.drawString(this.fontRendererObj, "Extra snowfall blocks", xStart+7, yStart2+8+yEleSize*3, 16777215);
-			this.drawString(this.fontRendererObj, "Wind only for vanilla particles", xStart+7, yStart2+8+yEleSize*4, 16777215);
+			this.drawString(this.fontRendererObj, "Режим штормов", xStart+7, yStart2+8, 16777215);
+			this.drawString(this.fontRendererObj, "Блокировка ванильной погоды", xStart+7, yStart2+8+yEleSize*1, 16777215);
+			this.drawString(this.fontRendererObj, "Осадки частицами", xStart+7, yStart2+8+yEleSize*2, 16777215);
+			this.drawString(this.fontRendererObj, "Доп. блоки снега", xStart+7, yStart2+8+yEleSize*3, 16777215);
+			this.drawString(this.fontRendererObj, "Ветер: лишь ванильные частицы", xStart+7, yStart2+8+yEleSize*4, 16777215);
 
 			this.drawString(this.fontRendererObj, op, xStart+xOP, yStart2+8, 16777215);
 			this.drawString(this.fontRendererObj, op, xStart+xOP, yStart2+8+yEleSize*1, 16777215);
 			this.drawString(this.fontRendererObj, op, xStart+xOP, yStart2+8+yEleSize*3, 16777215);
 		} else if (guiCur.equals(GUI_SUBGUI_PREFERENCE)) {
-			this.drawString(this.fontRendererObj, "Rate of storms per each player", xStart+7, yStart2+8, 16777215);
-			this.drawString(this.fontRendererObj, "Chance of storms", xStart+7, yStart2+8+yEleSize*1, 16777215);
-			this.drawString(this.fontRendererObj, "Chance of rain", xStart+7, yStart2+8+yEleSize*2, 16777215);
-			this.drawString(this.fontRendererObj, "Block destruction", xStart+7, yStart2+8+yEleSize*3, 16777215);
-			this.drawString(this.fontRendererObj, "Tornados and Cyclones", xStart+7, yStart2+8+yEleSize*4, 16777215);
+			this.drawString(this.fontRendererObj, "Частота штормов на игрока", xStart+7, yStart2+8, 16777215);
+			this.drawString(this.fontRendererObj, "Шанс штормов", xStart+7, yStart2+8+yEleSize*1, 16777215);
+			this.drawString(this.fontRendererObj, "Шанс дождя", xStart+7, yStart2+8+yEleSize*2, 16777215);
+			this.drawString(this.fontRendererObj, "Разрушение блоков", xStart+7, yStart2+8+yEleSize*3, 16777215);
+			this.drawString(this.fontRendererObj, "Торнадо и циклоны", xStart+7, yStart2+8+yEleSize*4, 16777215);
 			
 			this.drawString(this.fontRendererObj, op, xStart+xOP, yStart2+8, 16777215);
 			this.drawString(this.fontRendererObj, op, xStart+xOP, yStart2+8+yEleSize*1, 16777215);
@@ -223,10 +223,10 @@ public class GuiEZConfig extends GuiScreen {
 				for (int i = 0; i < curDimListCountPerPage; i++) {
 					if (curDimListPage*curDimListCountPerPage + i < listDimIDs.size()) {
 						this.drawString(this.fontRendererObj, "\u00A7" + '6' + listDimNames.get(curDimListPage*curDimListCountPerPage + i), xStart+7, yStart2+8+yEleSize2*i, 16777215);
-						this.drawString(this.fontRendererObj, "Weather: ", xStart+7, yStart2+28+yEleSize2*i, 16777215);
-						this.drawString(this.fontRendererObj, "Clouds: ", xStart+100, yStart2+28+yEleSize2*i, 16777215);
-						this.drawString(this.fontRendererObj, "Storms: ", xStart+186, yStart2+28+yEleSize2*i, 16777215);
-						this.drawString(this.fontRendererObj, "Effects: ", xStart+270, yStart2+28+yEleSize2*i, 16777215);
+						this.drawString(this.fontRendererObj, "Погода: ", xStart+7, yStart2+28+yEleSize2*i, 16777215);
+						this.drawString(this.fontRendererObj, "Облака: ", xStart+100, yStart2+28+yEleSize2*i, 16777215);
+						this.drawString(this.fontRendererObj, "Штормы: ", xStart+186, yStart2+28+yEleSize2*i, 16777215);
+						this.drawString(this.fontRendererObj, "Эффекты: ", xStart+270, yStart2+28+yEleSize2*i, 16777215);
 					}
 				}
 				
@@ -503,8 +503,8 @@ public class GuiEZConfig extends GuiScreen {
         int btnDimIndex = btnDimIndexStart;
         
         
-        addButton(new GuiButton(CMD_CLOSE, xStart + xSize - guiPadding - btnWidth, yStart + ySize - guiPadding - btnHeight, btnWidth, btnHeight, "Save & Close"));
-        addButton(new GuiButton(CMD_ADVANCED, xStart + xSize - guiPadding - btnWidth - btnWidthAndPadding, yStart + ySize - guiPadding - btnHeight, btnWidth, btnHeight, "Advanced"));
+        addButton(new GuiButton(CMD_CLOSE, xStart + xSize - guiPadding - btnWidth, yStart + ySize - guiPadding - btnHeight, btnWidth, btnHeight, "Сохранить"));
+        addButton(new GuiButton(CMD_ADVANCED, xStart + xSize - guiPadding - btnWidth - btnWidthAndPadding, yStart + ySize - guiPadding - btnHeight, btnWidth, btnHeight, "Расширенные"));
         
         addButton(new GuiButton(CMD_SUBGUI_PERFORMANCE, xStartPadded+btnWidthAndPadding*0, yStartPadded, btnWidth, btnHeight, (guiCur.equals(GUI_SUBGUI_PERFORMANCE) ? "\u00A7" + '2' : "") + GUI_SUBGUI_PERFORMANCE));
         addButton(new GuiButton(CMD_SUBGUI_COMPATIBILITY, xStartPadded+btnWidthAndPadding*1, yStartPadded, btnWidth, btnHeight, (guiCur.equals(GUI_SUBGUI_COMPATIBILITY) ? "\u00A7" + '2' : "") + GUI_SUBGUI_COMPATIBILITY));
@@ -528,8 +528,8 @@ public class GuiEZConfig extends GuiScreen {
         	addButton(new GuiButtonCycle(WeatherUtilConfig.CMD_BTN_PREF_BLOCKDESTRUCTION, xStartPadded2+btnWidthAndPadding*0, yStartPadded2+btnHeightAndPadding*3, btnWidth, btnHeight, WeatherUtilConfig.LIST_TOGGLE, 1));
         	addButton(new GuiButtonCycle(WeatherUtilConfig.CMD_BTN_PREF_TORNADOANDCYCLONES, xStartPadded2+btnWidthAndPadding*0, yStartPadded2+btnHeightAndPadding*4, btnWidth, btnHeight, WeatherUtilConfig.LIST_TOGGLE, 1));
         } else if (guiCur.equals(GUI_SUBGUI_DIMENSIONS)) {
-        	addButton(new GuiButton(CMD_BUTTON_DIMENSIONS_PREV, xStartPadded, yStart + ySize - guiPadding - btnHeight, 60, 20, "Prev Page"));
-        	addButton(new GuiButton(CMD_BUTTON_DIMENSIONS_NEXT, xStartPadded+20+btnWidthAndPadding*1, yStart + ySize - guiPadding - btnHeight, 60, 20, "Next Page"));
+        	addButton(new GuiButton(CMD_BUTTON_DIMENSIONS_PREV, xStartPadded, yStart + ySize - guiPadding - btnHeight, 60, 20, "Назад"));
+        	addButton(new GuiButton(CMD_BUTTON_DIMENSIONS_NEXT, xStartPadded+20+btnWidthAndPadding*1, yStart + ySize - guiPadding - btnHeight, 60, 20, "Вперёд"));
         	
         	for (int i = 0; i < curDimListCountPerPage; i++) {
 	        	addButton(new GuiButtonCycle(btnDimIndex++, xStartPadded + 46, yStartPadded3+yEleSize2*i, 40, 20, WeatherUtilConfig.LIST_TOGGLE, 1));
