@@ -80,6 +80,12 @@ public class ConfigMisc implements IConfigCategory {
 	public static boolean Storm_Tornado_aimAtPlayerOnSpawn = true;
 	@ConfigComment("Точность наведения торнадо на игрока")
 	public static int Storm_Tornado_aimAtPlayerAngleVariance = 5;
+	@ConfigComment("Множитель скорости вращения воронки смерча (новейшие версии: воронка крутится намного быстрее и выглядит жёстче при формировании)")
+	public static double Storm_Tornado_FunnelSpinMultiplier = 1.4D;
+	@ConfigComment("Сильный ветер сносит игрока (как в Weather1 и новых версиях мода)")
+	public static boolean Storm_WindPushPlayer = true;
+	@ConfigComment("Пыль у земли, показывающая направление и силу ветра при сильном ветре")
+	public static boolean Storm_WindDustParticles = true;
 	@ConfigComment("Делает погоду скучной! Или мирной?")
 	public static boolean Storm_NoTornadosOrCyclones = false;
 	public static int Storm_OddsTo1OfHighWindWaterSpout = 150;

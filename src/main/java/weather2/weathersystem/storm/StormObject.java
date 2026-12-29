@@ -148,6 +148,7 @@ public class StormObject {
 	//used for sure, rain is dependant on water level values
 	public boolean attrib_precipitation = false;
 	public boolean attrib_waterSpout = false;
+	public boolean isFirenado = false; //v14: storm engulfed in flames (spawned via Weather Machine mode 7)
 	
 	//copied from EntTornado
 	//buildup var - unused in new system currently, but might be needed for touchdown effect
@@ -320,6 +321,7 @@ public class StormObject {
 		//attrib_hurricane = newData.getBoolean("attrib_hurricane");
 		attrib_precipitation = newData.getBoolean("attrib_rain");
 		attrib_waterSpout = newData.getBoolean("attrib_waterSpout");
+		isFirenado = newData.getBoolean("isFirenado");
 		
 		currentTopYBlock = newData.getInteger("currentTopYBlock");
 		
@@ -373,6 +375,7 @@ public class StormObject {
 		//data.setBoolean("attrib_hurricane", attrib_hurricane);
 		data.setBoolean("attrib_rain", attrib_precipitation);
 		data.setBoolean("attrib_waterSpout", attrib_waterSpout);
+		data.setBoolean("isFirenado", isFirenado);
 		
 		data.setInteger("currentTopYBlock", currentTopYBlock);
 		
@@ -723,6 +726,18 @@ public class StormObject {
 			}
 		}
 		
+		//v14: firenado scorches the ground under the funnel (spawned via admin-only Weather Machine)
+		if (isFirenado && !world.isRemote && isTornadoFormingOrGreater() && rand.nextInt(20) == 0) {
+			int fx = (int)(pos.xCoord + rand.nextInt(size) - rand.nextInt(size));
+			int fz = (int)(pos.zCoord + rand.nextInt(size) - rand.nextInt(size));
+			int fy = world.getPrecipitationHeight(fx, fz);
+			if (world.checkChunksExist(fx, fy, fz, fx, fy, fz)) {
+				net.minecraft.block.Block below = world.getBlock(fx, fy - 1, fz);
+				if (below != net.minecraft.init.Blocks.air && below != net.minecraft.init.Blocks.water && below != net.minecraft.init.Blocks.flowing_water && below != net.minecraft.init.Blocks.lava && below != net.minecraft.init.Blocks.flowing_lava && below != net.minecraft.init.Blocks.bedrock && world.getBlock(fx, fy, fz) == net.minecraft.init.Blocks.air) {
+					world.setBlock(fx, fy, fz, net.minecraft.init.Blocks.fire, 0, 2);
+				}
+			}
+		}
 		//dont forget, this doesnt account for storm size, so small storms have high concentration of hail, as it grows, it appears to lessen in rate
 		if (isPrecipitating() && levelCurIntensityStage == STATE_HAIL && stormType == TYPE_LAND) {
 			//if (rand.nextInt(1) == 0) {
@@ -1530,6 +1545,7 @@ public class StormObject {
 		if (isHurricane()) {
 			spinSpeed += 0.1D;
 		}
+		spinSpeed *= ConfigMisc.Storm_Tornado_FunnelSpinMultiplier; //v14: 1.18+-style faster funnel spin
 		
 		if (size == 0) size = 1;
 		int delay = Math.max(1, (int)(100F / size * 1F));
@@ -1702,7 +1718,7 @@ public class StormObject {
 								particle.setRBGColorF(finalBright-0.2F, finalBright-0.2F, finalBright);
 							} else {
 								particle.setScale(250);
-								particle.setRBGColorF(finalBright, finalBright, finalBright);
+								if (isFirenado) { particle.setRBGColorF(1.0F, 0.35F + rand.nextFloat() * 0.25F, 0.08F); } else { particle.setRBGColorF(finalBright, finalBright, finalBright); } //v14 firenado glow
 							}
 							
 							

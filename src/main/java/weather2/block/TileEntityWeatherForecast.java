@@ -26,6 +26,7 @@ public class TileEntityWeatherForecast extends TileEntity
 	public StormObject lastTickStormObject = null;
 	
 	public List<StormObject> storms = new ArrayList<StormObject>();
+	public int tornadoChance = 0; //v14: estimated % tornado spawn chance in the covered area
 	
 	//public MapHandler mapHandler;
 
@@ -36,6 +37,26 @@ public class TileEntityWeatherForecast extends TileEntity
     			lastTickStormObject = ClientTickHandler.weatherManager.getClosestStorm(Vec3.createVectorHelper(xCoord, StormObject.layers.get(0), zCoord), 1024, StormObject.STATE_THUNDER, true);
     			
     			storms = ClientTickHandler.weatherManager.getStormsAround(Vec3.createVectorHelper(xCoord, StormObject.layers.get(0), zCoord), 1024);
+			//v14: 1.20.1-style forecast - estimated tornado chance from nearby land storms (stage + intensity, distance-decayed)
+			float bestChance = 0F;
+			for (int i = 0; i < storms.size(); i++) {
+				StormObject s = storms.get(i);
+				if (s == null || s.stormType != StormObject.TYPE_LAND) continue;
+				float c = 0F;
+				if (s.levelCurIntensityStage >= StormObject.STATE_STAGE1) c = 100F;
+				else if (s.levelCurIntensityStage >= StormObject.STATE_FORMING) c = 45F;
+				else if (s.levelCurIntensityStage >= StormObject.STATE_HAIL) c = 20F;
+				else if (s.levelCurIntensityStage >= StormObject.STATE_HIGHWIND) c = 10F;
+				else if (s.levelCurIntensityStage >= StormObject.STATE_THUNDER) c = 4F;
+				c += Math.max(0F, Math.min(1F, s.levelCurStagesIntensity)) * 10F;
+				double dx = s.pos.xCoord - xCoord;
+				double dz = s.pos.zCoord - zCoord;
+				double distC = Math.sqrt(dx * dx + dz * dz);
+				c *= (float)Math.max(0.15D, 1D - distC / 1024D);
+				if (c > 100F) c = 100F;
+				if (c > bestChance) bestChance = c;
+			}
+			tornadoChance = (int)bestChance;
     		}
     	} else {
     		/*if (mapHandler == null) {

@@ -98,6 +98,7 @@ public class TileEntityWeatherForecastRenderer extends TileEntitySpecialRenderer
 	    	renderLivingLabel(descWindAngleCloud, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	renderLivingLabel(descWindAngle, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	renderLivingLabel(descWindSpeed, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
+	    	renderLivingLabel(tEnt.tornadoChance >= 100 ? "торнадо рядом!" : "шанс торнадо рядом: ~" + tEnt.tornadoChance + "%", x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
     	//} else {
     		
     		float sizeSimBoxDiameter = 2048;

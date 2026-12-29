@@ -1240,15 +1240,30 @@ public class SceneEnhancer implements Runnable {
             }
         }
 
-        //this was code to push play around if really windy, lets not do this anymore, who slides around in wind IRL?
-        //maybe maybe if a highwind/hurricane state is active, adjust their ACTIVE movement to adhere to wind vector
-        /*if (windMan.getWindSpeedForPriority() >= 0.70)
+        //v14: strong wind shoves the player (Weather1/newer-version style); canPushEntity checks a clear upwind path
+        if (ConfigMisc.Storm_WindPushPlayer && windMan.getWindSpeedForPriority() >= 0.70F)
         {
             if (WeatherUtilEntity.canPushEntity(player))
             {
                 applyWindForce(player, 0.2F);
             }
-        }*/
+        }
+
+        //v14: ground-hugging dust streaks showing wind direction and strength
+        if (ConfigMisc.Storm_WindDustParticles && windMan.getWindSpeedForPriority() >= 0.45F && player.worldObj.getTotalWorldTime() % 3 == 0)
+        {
+            float dustAngle = windMan.getWindAngleForPriority();
+            double dustVX = -Math.sin(dustAngle / 180.0F * (float)Math.PI) * 0.4D;
+            double dustVZ = Math.cos(dustAngle / 180.0F * (float)Math.PI) * 0.4D;
+            for (int di = 0; di < 3; di++) {
+                double dustX = player.posX + (rand.nextDouble() * 16D - 8D);
+                double dustZ = player.posZ + (rand.nextDouble() * 16D - 8D);
+                int dustY = player.worldObj.getPrecipitationHeight((int)dustX, (int)dustZ);
+                if (Math.abs(dustX - player.posX) < 24D && Math.abs(dustZ - player.posZ) < 24D) {
+                    player.worldObj.spawnParticle("smoke", dustX, dustY + 0.3D, dustZ, dustVX, 0.02D, dustVZ);
+                }
+            }
+        }
 
         //NEEEEEEEED TO STOP WIND WHEN UNDERGROUND!
         float volScaleFar = windMan.getWindSpeedForPriority() * 1F;

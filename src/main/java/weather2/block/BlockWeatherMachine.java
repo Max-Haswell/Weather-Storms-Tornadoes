@@ -63,6 +63,8 @@ public class BlockWeatherMachine extends BlockContainer
 	    			msg = "торнадо F1";
 	    		} else if (((TileEntityWeatherMachine) tEnt).weatherType == 6) {
 	    			msg = "тропический циклон, стадия 1";
+			} else if (((TileEntityWeatherMachine) tEnt).weatherType == 7) {
+				msg = "огненный смерч";
 	    		}
 	    		CoroUtil.sendPlayerMsg((EntityPlayerMP) par5EntityPlayer, "Машина погоды: " + msg);
 	    		return true;

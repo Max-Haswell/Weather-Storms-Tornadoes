@@ -147,6 +147,11 @@ public class EntityMovingBlock extends Entity implements IEntityAdditionalSpawnD
                 {
                     this.tile = Blocks.fire;
                 }
+                //v14: blocks grabbed by a firenado storm often turn into flying fire blocks
+                if (this.tileentity == null && this.owner != null && this.owner.isFirenado && this.rand.nextInt(4) == 0)
+                {
+                    this.tile = Blocks.fire;
+                }
             }
 
             if (this.type == 0)

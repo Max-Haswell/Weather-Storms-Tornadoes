@@ -39,7 +39,7 @@ public class TileEntityWeatherMachine extends TileEntity
 
 	public void cycleWeatherType() {
 		weatherType++;
-		int maxID = 6;
+		int maxID = 7; //v14: +7 = firenado
 		if (ConfigMisc.Storm_NoTornadosOrCyclones || ConfigMisc.Block_WeatherMachineNoTornadosOrCyclones) {
 			maxID = 4;
 		}
@@ -121,6 +121,7 @@ public class TileEntityWeatherMachine extends TileEntity
 				lastTickStormObject.stormType = StormObject.TYPE_LAND;
 				lastTickStormObject.levelTemperature = 40;
 				
+				lastTickStormObject.isFirenado = false; //v14: only mode 7 burns
 				if (weatherType == 0) {
 					lastTickStormObject.levelTemperature = -40;
 				} else if (weatherType == 1) {
@@ -139,6 +140,10 @@ public class TileEntityWeatherMachine extends TileEntity
 				} else if (weatherType == 6) {
 					lastTickStormObject.stormType = StormObject.TYPE_WATER;
 					lastTickStormObject.levelCurIntensityStage = StormObject.STATE_STAGE1;
+				} else if (weatherType == 7) {
+					lastTickStormObject.stormType = StormObject.TYPE_LAND;
+					lastTickStormObject.levelCurIntensityStage = StormObject.STATE_STAGE1;
+					lastTickStormObject.isFirenado = true;
 				}
 			}
     	}
