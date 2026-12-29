@@ -459,6 +459,8 @@ public class VolcanoObject {
 			}
 		}
 		
+		if (Minecraft.getMinecraft().theWorld == null) return; //v19: world may be gone during transitions
+		
 		int delay = 1;
 		int loopSize = 1;
 		Random rand = new Random();
@@ -470,7 +472,7 @@ public class VolcanoObject {
 					if (listParticlesSmoke.size() < 500) {
 						double spawnRad = size/48;
 						EntityRotFX particle = spawnSmokeParticle(pos.xCoord + (rand.nextDouble()*spawnRad) - (rand.nextDouble()*spawnRad), pos.yCoord + size + 2, pos.zCoord + (rand.nextDouble()*spawnRad) - (rand.nextDouble()*spawnRad));
-						listParticlesSmoke.add(particle);
+						if (particle != null) listParticlesSmoke.add(particle); //v19 null guard
 					}
 				}
 			}
@@ -565,6 +567,7 @@ public class VolcanoObject {
 	
 	@SideOnly(Side.CLIENT)
     public EntityRotFX spawnSmokeParticle(double x, double y, double z) {
+    	if (particleBehaviors == null || Minecraft.getMinecraft().theWorld == null) return null; //v19 guards
     	double speed = 0D;
 		Random rand = new Random();
     	EntityRotFX entityfx = particleBehaviors.spawnNewParticleIconFX(Minecraft.getMinecraft().theWorld, ParticleRegistry.cloud256, x, y, z, (rand.nextDouble() - rand.nextDouble()) * speed, 0.0D/*(rand.nextDouble() - rand.nextDouble()) * speed*/, (rand.nextDouble() - rand.nextDouble()) * speed);

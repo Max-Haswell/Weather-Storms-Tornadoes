@@ -138,12 +138,12 @@ public class EntityMovingBlock extends Entity implements IEntityAdditionalSpawnD
             {
                 this.mode = 0;
 
-                if (this.tileentity == null && ConfigMisc.Storm_Tornado_rarityOfDisintegrate != -1 && this.rand.nextInt((ConfigMisc.Storm_Tornado_rarityOfDisintegrate + 1) * 20) == 0)
+                if (this.tileentity == null && ConfigMisc.Storm_Tornado_rarityOfDisintegrate >= 0 && this.rand.nextInt((ConfigMisc.Storm_Tornado_rarityOfDisintegrate + 1) * 20) == 0) //v19: negative rarity crashed nextInt
                 {
                     this.setDead();
                 }
 
-                if (this.tileentity == null && ConfigMisc.Storm_Tornado_rarityOfFirenado != -1 && this.rand.nextInt((ConfigMisc.Storm_Tornado_rarityOfFirenado + 1) * 20) == 0)
+                if (this.tileentity == null && ConfigMisc.Storm_Tornado_rarityOfFirenado >= 0 && this.rand.nextInt((ConfigMisc.Storm_Tornado_rarityOfFirenado + 1) * 20) == 0) //v19 guard
                 {
                     this.tile = Blocks.fire;
                 }

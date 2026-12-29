@@ -745,3 +745,46 @@ weather2, подсистемы 1.12 (шейдеры листвы, TornadoFunnel,
   max stage; у нас стадия и alwaysProgresses задаются прямо в команде.
 - 3c06abb про обрезку облачных объектов при отключённых облаках — облачная подсистема
   1.12 переписана, прямого аналога бага в 1.7.10-рендере не нашлось.
+
+---
+
+## 31. Аудит стабильности кода: находки и исправления (v19)
+
+Полный проход по коду на предмет крашей. Найдено и исправлено:
+
+**Null-доступы к клиентскому менеджеру погоды (NPE при загрузке/смене мира):**
+- `TileEntityTSiren.tickClient` дёргал `ClientTickHandler.weatherManager` без проверки —
+  сирена рядом с игроком могла уронить клиент до инициализации менеджера. Добавлен
+  `checkClientWeather()` + null-return (тот же паттерн, что в v18 для прогноза).
+- `SceneEnhancer.tryWind` — единственный метод с дереференсами `weatherManager.windMan`
+  (строки ветра, толчок игрока, applyWindForce) без гарда; `profileSurroundings` и
+  `getRainStrengthAndControlVisuals` гарды уже имели. Добавлен гард в начало `tryWind`.
+- `EventHandlerForge.worldRender` — `tickRender` без проверки менеджера; событие рендера
+  может прийти при выгрузке мира. Добавлена проверка.
+- `EventHandlerPacket` — ранний пакет WeatherData до готовности мира давал NPE-стектрейс
+  в лог (ловился try/catch, но шумел). Добавлена проверка.
+
+**`nextInt(0)` / отрицательный аргумент — IllegalArgumentException при «плохом» конфиге:**
+- `EntityLightningBolt:113` — `fireChance` без гарда (в строке 56 гард `== 0` был, здесь нет).
+- `StormObject` — 6 мест: накопление воды из ничего/из источника, шанс столкновения
+  фронтов, шанс дождя игрока (`!= -1` пропускал 0), водяной смерч (`!= 0` пропускал
+  отрицательные), прогрессия стадий (базовые шансы ≤2 после `/3` давали 0), накопление
+  снега (`== 0` пропускал отрицательные).
+- `EntityMovingBlock` — `rarityOfDisintegrate`/`rarityOfFirenado`: гард `!= -1` пропускал
+  прочие отрицательные; заменён на `>= 0` (0 сохраняет старое значение).
+- `WeatherManagerServer` — `Misc_simBoxRadiusSpawn` 0/отрицательный ронял спавн облаков.
+- `SceneEnhancer` (водопадные частицы) — `chance` может быть 1, тогда `chance/2 = 0`.
+
+**Вулкан (клиент):**
+- `VolcanoObject.tickClient`/`spawnSmokeParticle` — `Minecraft.theWorld` может быть null
+  при смене мира; `particleBehaviors` мог быть null. Добавлены гарды, null-частица
+  больше не попадает в список.
+
+**Проверено, проблем нет (ложные срабатывания аудита):**
+- `uh` в SceneEnhancer и `weatherMan.wind.strength` в WeatherUtilParticle — мёртвый код
+  внутри блочных комментариев, не компилируется.
+- `WindManager` — все `nextInt` на захардкоженных полях (4000, 12000, 60, 99) — безопасны.
+- `StormObject.pos` и `layers` инициализируются в объявлениях полей — `getClosestStorm`
+  и ручной датчик по `layers.get(0)` безопасны.
+- `TornadoHelper` — `tornadoBaseSize` всегда ≥10 из `getTornadoBaseSize()`.
+- `CommandWeather2` — null-гарды менеджеров уже стояли (v17).

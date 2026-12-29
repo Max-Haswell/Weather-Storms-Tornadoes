@@ -23,7 +23,9 @@ public class EventHandlerForge {
     public void worldRender(RenderWorldLastEvent event)
     {
 		ClientTickHandler.checkClientWeather();
-		ClientTickHandler.weatherManager.tickRender(event.partialTicks);
+		if (ClientTickHandler.weatherManager != null) { //v19: init can fail during world unload
+			ClientTickHandler.weatherManager.tickRender(event.partialTicks);
+		}
     }
 	
 	@SubscribeEvent

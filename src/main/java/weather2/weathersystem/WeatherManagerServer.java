@@ -201,8 +201,8 @@ public class WeatherManagerServer extends WeatherManagerBase {
 		double vecZ = Math.cos(Math.toRadians(angle)) * windOffsetDist;
 		
 		while (tryCountCur++ == 0 || (tryCountCur < tryCountMax && (soClose != null || playerClose != null))) {
-			spawnX = (int) (entP.posX - vecX + rand.nextInt(ConfigMisc.Misc_simBoxRadiusSpawn) - rand.nextInt(ConfigMisc.Misc_simBoxRadiusSpawn));
-			spawnZ = (int) (entP.posZ - vecZ + rand.nextInt(ConfigMisc.Misc_simBoxRadiusSpawn) - rand.nextInt(ConfigMisc.Misc_simBoxRadiusSpawn));
+			spawnX = (int) (entP.posX - vecX + rand.nextInt(Math.max(1, ConfigMisc.Misc_simBoxRadiusSpawn)) - rand.nextInt(Math.max(1, ConfigMisc.Misc_simBoxRadiusSpawn))); //v19 guard
+			spawnZ = (int) (entP.posZ - vecZ + rand.nextInt(Math.max(1, ConfigMisc.Misc_simBoxRadiusSpawn)) - rand.nextInt(Math.max(1, ConfigMisc.Misc_simBoxRadiusSpawn))); //v19 guard
 			tryPos = Vec3.createVectorHelper(spawnX, StormObject.layers.get(layer), spawnZ);
 			soClose = getClosestStormAny(tryPos, ConfigMisc.Cloud_Formation_MinDistBetweenSpawned);
 			playerClose = entP.worldObj.getClosestPlayer(spawnX, 50, spawnZ, closestToPlayer);

@@ -860,7 +860,7 @@ public class SceneEnhancer implements Runnable {
                             				float speed = 0.2F;
                             				
                             				for (int i = 0; i < 10; i++) {
-                            					if (worldRef.rand.nextInt(chance / 2) == 0) {
+                            					if (worldRef.rand.nextInt(Math.max(1, chance / 2)) == 0) { //v19: chance can be 1 -> nextInt(0) crash
                             						waterP = new EntityWaterfallFX(worldRef, 
     	                            						(double)xx + 0.5F + ((rand.nextFloat() * range) - (range/2)), 
     	                            						(double)yy + 0.7F + ((rand.nextFloat() * range) - (range/2)), 
@@ -1007,6 +1007,9 @@ public class SceneEnhancer implements Runnable {
         {
             return;
         }
+
+        ClientTickHandler.checkClientWeather(); //v19: manager may not exist yet during world load
+        if (ClientTickHandler.weatherManager == null) return;
 
         int dist = 60;
         //if (side == Side.SERVER) {

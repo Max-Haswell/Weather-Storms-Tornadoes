@@ -43,7 +43,9 @@ public class EventHandlerPacket {
 			if (packetCommand.equals("WeatherData")) {
 				ClientTickHandler.checkClientWeather();
 	        	
-	        	ClientTickHandler.weatherManager.nbtSyncFromServer(nbt);
+	        	if (ClientTickHandler.weatherManager != null) { //v19: avoid NPE stacktrace spam on early packets
+	        		ClientTickHandler.weatherManager.nbtSyncFromServer(nbt);
+	        	}
 			} else if (packetCommand.equals("EZGuiData")) {
 				String command = nbt.getString("command");
 				Weather.dbg("receiving GUI data for client, command: " + command);

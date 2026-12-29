@@ -34,6 +34,9 @@ public class TileEntityTSiren extends TileEntity
     	
     	Minecraft mc = FMLClientHandler.instance().getClient();
     	
+    	ClientTickHandler.checkClientWeather(); //v19: manager may not exist yet during world load
+    	if (ClientTickHandler.weatherManager == null) return;
+    	
     	if (this.lastPlayTime < System.currentTimeMillis())
         {
     		StormObject so = ClientTickHandler.weatherManager.getClosestStorm(Vec3.createVectorHelper(xCoord, yCoord, zCoord), ConfigMisc.sirenActivateDistance, StormObject.STATE_FORMING);

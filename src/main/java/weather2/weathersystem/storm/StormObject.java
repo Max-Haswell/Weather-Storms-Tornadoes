@@ -904,7 +904,7 @@ public class StormObject {
 		            
 		            int i2;
 		            
-					if (world.provider.canDoRainSnowIce(chunk) && (ConfigMisc.Snow_RarityOfBuildup == 0 || world.rand.nextInt(ConfigMisc.Snow_RarityOfBuildup) == 0))
+					if (world.provider.canDoRainSnowIce(chunk) && (ConfigMisc.Snow_RarityOfBuildup <= 0 || world.rand.nextInt(ConfigMisc.Snow_RarityOfBuildup) == 0)) //v19: negative rarity crashed nextInt
 			        {
 			            updateLCG = updateLCG * 3 + 1013904223;
 			            i1 = updateLCG >> 2;
@@ -1155,7 +1155,7 @@ public class StormObject {
 			
 			Random rand = new Random();
 			
-			if (!isPrecipitating() && rand.nextInt(randomChanceOfWaterBuildFromNothing) == 0) {
+			if (!isPrecipitating() && rand.nextInt(Math.max(1, randomChanceOfWaterBuildFromNothing)) == 0) { //v19: config 0/negative crashed nextInt
 				performBuildup = true;
 			}
 			
@@ -1168,7 +1168,7 @@ public class StormObject {
 			}
 			
 			//water scan - dont build up if raining already
-			if (!performBuildup && !isPrecipitating() && rand.nextInt(randomChanceOfWaterBuildFromWater) == 0) {
+			if (!performBuildup && !isPrecipitating() && rand.nextInt(Math.max(1, randomChanceOfWaterBuildFromWater)) == 0) { //v19 guard
 				if (isOverWater) {
 					performBuildup = true;
 				}
@@ -1201,7 +1201,7 @@ public class StormObject {
 			} else {
 				if (!ConfigMisc.overcastMode || manager.getWorld().isRaining()) {
 					if (levelWater >= levelWaterStartRaining) {
-						if (ConfigMisc.Player_Storm_Rain_OddsTo1 != -1 && rand.nextInt(ConfigMisc.Player_Storm_Rain_OddsTo1) == 0) {
+						if (ConfigMisc.Player_Storm_Rain_OddsTo1 > 0 && rand.nextInt(ConfigMisc.Player_Storm_Rain_OddsTo1) == 0) { //v19: 0/negative odds crashed nextInt; <=0 = disabled
 							setPrecipitating(true);
 							Weather.dbg("starting raining for: " + ID);
 						}
@@ -1262,7 +1262,7 @@ public class StormObject {
 						} else {
 							playerNBT.setLong("lastStormDeadlyTime", world.getTotalWorldTime());
 						}
-					} else if (rand.nextInt(randomChanceOfCollide) == 0) {
+					} else if (rand.nextInt(Math.max(1, randomChanceOfCollide)) == 0) { //v19 guard
 						for (int i = 0; i < manager.getStormObjects().size(); i++) {
 							StormObject so = manager.getStormObjects().get(i);
 							
@@ -1322,7 +1322,7 @@ public class StormObject {
 				}
 				
 				if ((levelCurIntensityStage == STATE_HIGHWIND || levelCurIntensityStage == STATE_HAIL) && isOverWater) {
-					if (ConfigMisc.Storm_OddsTo1OfHighWindWaterSpout != 0 && rand.nextInt(ConfigMisc.Storm_OddsTo1OfHighWindWaterSpout) == 0) {
+					if (ConfigMisc.Storm_OddsTo1OfHighWindWaterSpout > 0 && rand.nextInt(ConfigMisc.Storm_OddsTo1OfHighWindWaterSpout) == 0) { //v19: negative odds crashed nextInt
 						attrib_waterSpout = true;
 					}
 				} else {
@@ -1348,7 +1348,7 @@ public class StormObject {
 					if (levelCurIntensityStage < maxIntensityStage && (!ConfigMisc.Storm_NoTornadosOrCyclones || levelCurIntensityStage < STATE_FORMING-1)) {
 						if (levelCurStagesIntensity >= minIntensityToProgress) {
 							//Weather.dbg("storm ID: " + this.ID + " trying to hit next stage");
-							if (alwaysProgresses || rand.nextInt(oddsTo1OfIntensityProgression) == 0) {
+							if (alwaysProgresses || rand.nextInt(Math.max(1, oddsTo1OfIntensityProgression)) == 0) { //v19: base odds <=2 -> 0 after /3, crashed nextInt
 								stageNext();
 								Weather.dbg("storm ID: " + this.ID + " - growing, stage: " + levelCurIntensityStage);
 								//mark is tropical cyclone if needed! and never unmark it!
