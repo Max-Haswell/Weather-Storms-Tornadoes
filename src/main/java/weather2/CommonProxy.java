@@ -75,7 +75,7 @@ public class CommonProxy implements IGuiHandler
     	GameRegistry.addRecipe(new ItemStack(blockWeatherForecast, 1), new Object[] {"XDX", "DID", "XDX", 'D', Items.redstone, 'I', Items.compass, 'X', Items.iron_ingot});
     	//weather machine recipe removed in v12 (anti-griefing): a storm-forcing device must not be craftable in survival;
 	//the block remains available in creative/admin inventories
-    	GameRegistry.addRecipe(new ItemStack(blockWeatherDeflector, 1), new Object[] {"XDX", "DID", "XDX", 'D', Items.redstone, 'I', blockWeatherMachine, 'X', Items.iron_ingot});
+    	GameRegistry.addRecipe(new ItemStack(blockWeatherDeflector, 1), new Object[] {"XDX", "DID", "XDX", 'D', Items.redstone, 'I', Items.diamond, 'X', Items.iron_ingot}); //v13: own recipe, no Weather Machine ingredient (machine itself stays uncraftable in survival since v12)
     	
     	LanguageRegistry.instance().addStringLocalization("itemGroup.Weather2", "Weather2 Items");
     }
