@@ -84,7 +84,7 @@ public class ConfigMisc implements IConfigCategory {
 	public static double Storm_Tornado_FunnelSpinMultiplier = 1.4D;
 	@ConfigComment("Сколько тиков (20 тиков = 1 секунда) горит огонь от огненного смерча, прежде чем сам погаснет; 0 = не тушить насильно")
 	public static int Storm_Tornado_FirenadoFireLifetimeTicks = 200;
-	@ConfigComment("Максимальная стадия торнадо/циклона: 5 = обычный предел F5, 6 = разрешить EF6")
+	@ConfigComment("Максимальная стадия торнадо/циклона: 5 = обычный предел F5, 6 = EF6, 7-10 = шутка про бесконечность")
 	public static int Storm_Tornado_MaxStage = 5;
 	@ConfigComment("Подкрашивать воронку смерча в цвет поверхности под ним (песок, снег, земля и т.д.)")
 	public static boolean Storm_Tornado_FunnelTintByGround = true;

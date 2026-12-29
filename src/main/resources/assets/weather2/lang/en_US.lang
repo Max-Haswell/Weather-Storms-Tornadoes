@@ -6,3 +6,4 @@ tile.weather2:WeatherMachine.name=Weather Machine (right click to cycle)
 tile.weather2:WeatherDeflector.name=Weather Deflector
 tile.weather2:Anemometer.name=Anemometer
 itemGroup.Weather2=Weather Storms Tornadoes
+item.weather2:TornadoSensorHandheld.name=Tornado Sensor (Handheld)

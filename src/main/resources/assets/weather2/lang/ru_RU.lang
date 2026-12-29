@@ -6,3 +6,4 @@ tile.weather2:WeatherMachine.name=Машина погоды (ПКМ — пере
 tile.weather2:WeatherDeflector.name=Дефлектор погоды
 tile.weather2:Anemometer.name=Анемометр
 itemGroup.Weather2=Weather Storms Tornadoes
+item.weather2:TornadoSensorHandheld.name=Датчик торнадо (ручной)

@@ -20,7 +20,7 @@ public class CommandWeather2 extends CommandBase {
 		return "weather2";
 	}
 
-	public static final String HELP_MSG = "Syntax: storm create <rain/thunder/wind/spout/hail/F0/F1/F2/F3/F4/F5/C0/C1/C2/C3/C4/C5/hurricane> <Optional: alwaysProgress>... example: storm create F1 alwaysProgress ... eg2: storm killall";
+	public static final String HELP_MSG = "Синтаксис: storm create <rain/thunder/wind/spout/hail/F0-F10/C0-C10/hurricane> <необязательно: alwaysProgress> ... пример: storm create F1 alwaysProgress ... пример2: storm killall";
 	
 	private static void sendMsg(ICommandSender sender, String msg) {
 		if (sender instanceof EntityPlayerMP) {
@@ -34,7 +34,7 @@ public class CommandWeather2 extends CommandBase {
 	@Override
 	public void processCommand(ICommandSender var1, String[] var2) {
 		
-		String helpMsgStorm = "Syntax: storm create <rain/thunder/wind/spout/hail/F0/F1/F2/F3/F4/F5/C0/C1/C2/C3/C4/C5/hurricane> <Optional: alwaysProgress>... example: storm create F1 alwaysProgress ... eg2: storm killall";
+		String helpMsgStorm = "Синтаксис: storm create <rain/thunder/wind/spout/hail/F0-F10/C0-C10/hurricane> <необязательно: alwaysProgress> ... пример: storm create F1 alwaysProgress ... пример2: storm killall";
 		
 		try {
 			if (var2 == null || var2.length == 0 || var2[0] == null) {
@@ -44,7 +44,7 @@ public class CommandWeather2 extends CommandBase {
 			if (!(var1 instanceof EntityPlayerMP)) {
 				//console/RCON: storms spawn at the player's position, and the catch block below
 				//used to cast the sender to EntityPlayerMP and crash for non-player senders
-				sendMsg(var1, "Weather2 commands can only be used by players");
+				sendMsg(var1, "Команды Weather2 доступны только игрокам");
 				return;
 			}
 			if(var1 instanceof EntityPlayerMP)
@@ -56,7 +56,7 @@ public class CommandWeather2 extends CommandBase {
 						if (player.worldObj.provider.dimensionId == 0) {
 							WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(0);
 							if (wm == null) {
-								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "weather manager for overworld not ready yet");
+								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "менеджер погоды верхнего мира ещё не готов");
 								return;
 							}
 							VolcanoObject vo = new VolcanoObject(wm);
@@ -67,9 +67,9 @@ public class CommandWeather2 extends CommandBase {
 							
 							wm.syncVolcanoNew(vo);
 							
-							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "volcano created");
+							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "вулкан создан");
 						} else {
-							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "can only make volcanos on main overworld");
+							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "вулканы можно создавать только в верхнем мире");
 						}
 					} else {
 						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
@@ -78,10 +78,10 @@ public class CommandWeather2 extends CommandBase {
 					if (var2.length > 1 && var2[1].equalsIgnoreCase("killAll")) {
 						WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(player.worldObj.provider.dimensionId);
 						if (wm == null) {
-							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "no weather manager for this dimension");
+							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "в этом измерении нет менеджера погоды");
 							return;
 						}
-						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "killing all storms");
+						CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "убиваю все штормы");
 						List<StormObject> listStorms = new java.util.ArrayList<StormObject>(wm.getStormObjects());
 						for (int i = 0; i < listStorms.size(); i++) {
 							StormObject so = listStorms.get(i);
@@ -95,7 +95,7 @@ public class CommandWeather2 extends CommandBase {
 						if (var2.length > 2) {
 							WeatherManagerServer wm = ServerTickHandler.lookupDimToWeatherMan.get(player.worldObj.provider.dimensionId);
 							if (wm == null) {
-								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "no weather manager for this dimension");
+								CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "в этом измерении нет менеджера погоды");
 								return;
 							}
 							StormObject so = new StormObject(wm);
@@ -125,6 +125,16 @@ public class CommandWeather2 extends CommandBase {
 								so.levelCurIntensityStage = StormObject.STATE_HAIL;
 							} else if (var2[2].equalsIgnoreCase("F5")) {
 								so.levelCurIntensityStage = StormObject.STATE_STAGE5;
+							} else if (var2[2].equalsIgnoreCase("F6")) {
+								so.levelCurIntensityStage = StormObject.STATE_STAGE6;
+							} else if (var2[2].equalsIgnoreCase("F7")) {
+								so.levelCurIntensityStage = StormObject.STATE_STAGE7;
+							} else if (var2[2].equalsIgnoreCase("F8")) {
+								so.levelCurIntensityStage = StormObject.STATE_STAGE8;
+							} else if (var2[2].equalsIgnoreCase("F9")) {
+								so.levelCurIntensityStage = StormObject.STATE_STAGE9;
+							} else if (var2[2].equalsIgnoreCase("F10")) {
+								so.levelCurIntensityStage = StormObject.STATE_STAGE10;
 							} else if (var2[2].equalsIgnoreCase("F4")) {
 								so.levelCurIntensityStage = StormObject.STATE_STAGE4;
 							} else if (var2[2].equalsIgnoreCase("F3")) {
@@ -153,6 +163,21 @@ public class CommandWeather2 extends CommandBase {
 							} else if (var2[2].equalsIgnoreCase("C5") || var2[2].equalsIgnoreCase("hurricane")) {
 								so.stormType = StormObject.TYPE_WATER;
 								so.levelCurIntensityStage = StormObject.STATE_STAGE5;
+							} else if (var2[2].equalsIgnoreCase("C6")) {
+								so.stormType = StormObject.TYPE_WATER;
+								so.levelCurIntensityStage = StormObject.STATE_STAGE6;
+							} else if (var2[2].equalsIgnoreCase("C7")) {
+								so.stormType = StormObject.TYPE_WATER;
+								so.levelCurIntensityStage = StormObject.STATE_STAGE7;
+							} else if (var2[2].equalsIgnoreCase("C8")) {
+								so.stormType = StormObject.TYPE_WATER;
+								so.levelCurIntensityStage = StormObject.STATE_STAGE8;
+							} else if (var2[2].equalsIgnoreCase("C9")) {
+								so.stormType = StormObject.TYPE_WATER;
+								so.levelCurIntensityStage = StormObject.STATE_STAGE9;
+							} else if (var2[2].equalsIgnoreCase("C10")) {
+								so.stormType = StormObject.TYPE_WATER;
+								so.levelCurIntensityStage = StormObject.STATE_STAGE10;
 							} else if (var2[2].equalsIgnoreCase("full")) {
 								//needs code to somehow guarantee it will build to max stage
 								so.levelCurIntensityStage = StormObject.STATE_THUNDER;
@@ -171,7 +196,7 @@ public class CommandWeather2 extends CommandBase {
 							wm.addStormObject(so);
 							wm.syncStormNew(so);
 							
-							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "storm " + var2[2] + " created" + (so.alwaysProgresses ? ", flags: alwaysProgresses" : ""));
+							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, "шторм " + var2[2] + " создан" + (so.alwaysProgresses ? ", флаг: всегда усиливается" : ""));
 						} else {
 							CoroUtil.sendPlayerMsg((EntityPlayerMP) var1, helpMsgStorm);
 						}
@@ -190,6 +215,11 @@ public class CommandWeather2 extends CommandBase {
 			ex.printStackTrace();
 		}
 		
+	}
+	
+	@Override
+	public int getRequiredPermissionLevel() {
+		return 2; //v17: operator-only - summoning storms must not be available to every player (upstream issue #717)
 	}
 	
 	@Override
@@ -214,7 +244,7 @@ public class CommandWeather2 extends CommandBase {
 				return CommandBase.getListOfStringsMatchingLastWord(args, "create");
 			}
 		} else if (args.length == 3 && args[0].equalsIgnoreCase("storm") && (args[1].equalsIgnoreCase("create") || args[1].equalsIgnoreCase("spawn"))) {
-			return CommandBase.getListOfStringsMatchingLastWord(args, "rain", "thunder", "wind", "spout", "hail", "F0", "F1", "F2", "F3", "F4", "F5", "C0", "C1", "C2", "C3", "C4", "C5", "hurricane", "full", "test");
+			return CommandBase.getListOfStringsMatchingLastWord(args, "rain", "thunder", "wind", "spout", "hail", "F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "hurricane", "full", "test");
 		} else if (args.length == 4 && args[0].equalsIgnoreCase("storm")) {
 			return CommandBase.getListOfStringsMatchingLastWord(args, "alwaysProgress");
 		}

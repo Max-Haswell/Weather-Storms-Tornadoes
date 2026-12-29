@@ -21,6 +21,7 @@ import weather2.block.TileEntityWeatherDeflector;
 import weather2.block.TileEntityWeatherForecast;
 import weather2.block.TileEntityWeatherMachine;
 import weather2.block.TileEntityWindVane;
+import weather2.item.ItemTornadoSensor;
 import weather2.config.ConfigMisc;
 import weather2.entity.EntityIceBall;
 import weather2.entity.EntityLightningBolt;
@@ -42,6 +43,7 @@ public class CommonProxy implements IGuiHandler
 	public static Block blockWeatherForecast;
 	public static Block blockWeatherMachine;
 	public static Block blockWeatherDeflector;
+	public static Item itemTornadoSensor;
 	public static CreativeTabWeather tab;
 	
     public CommonProxy()
@@ -68,6 +70,11 @@ public class CommonProxy implements IGuiHandler
     	addBlock(blockWeatherMachine = (new BlockWeatherMachine(ConfigMisc.Block_weatherMachineID)), TileEntityWeatherMachine.class, "WeatherMachine", "Weather Machine (right click to cycle)");
     	addBlock(blockWeatherDeflector = (new BlockWeatherDeflector(ConfigMisc.Block_weatherDeflectorID)), TileEntityWeatherDeflector.class, "WeatherDeflector", "Weather Deflector");
     	addBlock(blockAnemometer = (new BlockAnemometer(ConfigMisc.Block_anemometer)), TileEntityAnemometer.class, "Anemometer", "Anemometer");
+    	
+    	itemTornadoSensor = new ItemTornadoSensor();
+    	GameRegistry.registerItem(itemTornadoSensor, "TornadoSensorHandheld");
+    	addItem(new ItemStack(itemTornadoSensor), "TornadoSensorHandheld", "Tornado Sensor (Handheld)");
+    	itemTornadoSensor.setCreativeTab(tab);
         
     	GameRegistry.addRecipe(new ItemStack(blockTSensor, 1), new Object[] {"X X", "DID", "X X", 'D', Items.redstone, 'I', Items.gold_ingot, 'X', Items.iron_ingot});
     	GameRegistry.addRecipe(new ItemStack(blockTSiren, 1), new Object[] {"XDX", "DID", "XDX", 'D', Items.redstone, 'I', blockTSensor, 'X', Items.iron_ingot});
@@ -76,6 +83,7 @@ public class CommonProxy implements IGuiHandler
     	//weather machine recipe removed in v12 (anti-griefing): a storm-forcing device must not be craftable in survival;
 	//the block remains available in creative/admin inventories
     	GameRegistry.addRecipe(new ItemStack(blockWeatherDeflector, 1), new Object[] {"XDX", "DID", "XDX", 'D', Items.redstone, 'I', Items.diamond, 'X', Items.iron_ingot}); //v13: own recipe, no Weather Machine ingredient (machine itself stays uncraftable in survival since v12)
+    	GameRegistry.addRecipe(new ItemStack(itemTornadoSensor, 1), new Object[] {" R ", "RSR", " R ", 'R', Items.redstone, 'S', blockTSensor}); //v17 handheld sensor: sensor block core + redstone cross
     	
     	LanguageRegistry.instance().addStringLocalization("itemGroup.Weather2", "Weather2 Items");
     }

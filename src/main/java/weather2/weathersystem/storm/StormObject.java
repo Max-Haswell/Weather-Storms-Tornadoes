@@ -132,6 +132,10 @@ public class StormObject {
 	public static int STATE_STAGE4 = 8;
 	public static int STATE_STAGE5 = 9; //counts as hurricane for water
 	public static int STATE_STAGE6 = 10; //v16 EF6, enabled via Storm_Tornado_MaxStage=6
+	public static int STATE_STAGE7 = 11; //v17 joke extension, enabled via Storm_Tornado_MaxStage=7..10
+	public static int STATE_STAGE8 = 12;
+	public static int STATE_STAGE9 = 13;
+	public static int STATE_STAGE10 = 14;
 	
 	//helper val, adjust with flags method
 	public static float levelStormIntensityFormingStartVal = STATE_FORMING;
@@ -252,7 +256,7 @@ public class StormObject {
 		//levelWater = 0;
 		levelWindMomentum = 0;
 		//v16: stage cap from config (5 = F5 max, 6 = EF6 allowed)
-		maxIntensityStage = STATE_FORMING + Math.max(1, Math.min(6, ConfigMisc.Storm_Tornado_MaxStage));
+		maxIntensityStage = STATE_FORMING + Math.max(1, Math.min(10, ConfigMisc.Storm_Tornado_MaxStage));
 		
 		//Weather.dbg("initialize temp to: " + levelTemperature + " - biome: " + bgb.biomeName);
 		
@@ -1610,6 +1614,7 @@ public class StormObject {
 		if (isHurricane()) {
 			spinSpeed += 0.1D;
 		}
+		if (levelCurIntensityStage > STATE_STAGE5) spinSpeed += 0.04D * (levelCurIntensityStage - STATE_STAGE5); //v17 EF6+ spins meaner
 		spinSpeed *= ConfigMisc.Storm_Tornado_FunnelSpinMultiplier; //v14: 1.18+-style faster funnel spin
 		
 		if (size == 0) size = 1;
