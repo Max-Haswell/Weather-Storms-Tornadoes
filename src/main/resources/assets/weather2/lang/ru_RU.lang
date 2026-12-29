@@ -1,0 +1,7 @@
+tile.weather2:TornadoSensor.name=Датчик торнадо
+tile.weather2:TornadoSiren.name=Сирена торнадо
+tile.weather2:WindVane.name=Флюгер
+tile.weather2:WeatherForecast.name=Прогноз погоды
+tile.weather2:WeatherMachine.name=Машина погоды (ПКМ — переключение)
+tile.weather2:WeatherDeflector.name=Дефлектор погоды
+tile.weather2:Anemometer.name=Анемометр

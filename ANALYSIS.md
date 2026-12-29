@@ -544,3 +544,30 @@ BOP-блоки сопоставляются по идентичности пос
   большинство полей своих комментариев не имеет). Пустой комментарий `:D` оставлен как есть.
 - Хром vendor ModConfig GUI (GuiConfigEditor): «Конфиг:», «Сохранить», «Закрыть», «Режим:
   Локальный/Удалённый».
+
+---
+
+## 22. mcmod.info для всех вложенных модов, lang-имена блоков, подписи прогноза (v10)
+
+Жалоба по скриншотам списка модов: у вложенных модов «Сведения о моде не найдены», а название
+нашего мода в списке не находится. Причина: в jar шесть `@Mod`-контейнеров (weather2, CoroAI,
+CoroPets, ExtendedRenderer, ConfigMod, BuildMod), а записей в mcmod.info было две — weather2 и
+«coroutil», которая вообще ни с чем не совпадает (отдельного @Mod с modid coroutil не существует;
+контейнер библиотеки — CoroAI). FML для CoroAI/CoroPets записи не нашёл и показал заглушку.
+
+Исправлено: mcmod.info переписан — записи для всех шести реальных modid (имя, описание, версия,
+автор), у weather2 имя «Weather2» (и в @Mod name), сиротская запись coroutil удалена.
+Отображаемое имя в списке модов берётся из @Mod(name), поэтому заодно поправлено и оно.
+
+Локализация предметов: отдельных предметов у weather2 нет — все семь «предметов» являются
+блоками из CommonProxy.addBlock (TornadoSensor, TornadoSiren, WindVane, WeatherForecast,
+WeatherMachine, WeatherDeflector, Anemometer). Им не хватало lang-файлов вообще: созданы
+assets/weather2/lang/en_US.lang и ru_RU.lang с ключами tile.weather2:<имя>.name (имена заданы
+через setBlockName("weather2:<имя>")). Регистрация через LanguageRegistry.addName остаётся
+английским fallback для en_US; при русской локали игры побеждает ru_RU.lang.
+
+Подписи станции WeatherForecast (TileEntityWeatherForecastRenderer, то, что на третьем
+скриншоте: particles / Wind Angle Clouds / Wind Angle Effect / Wind Speed Effect) переведены
+на русский, заодно переведены и вычисляемые, но сейчас не рисуемые строки серьёзности шторма
+(Growing/Dying, F5 Tornado, Hurricane и т.д.) — чтобы не светились английским, если рендер
+разкомментируют.

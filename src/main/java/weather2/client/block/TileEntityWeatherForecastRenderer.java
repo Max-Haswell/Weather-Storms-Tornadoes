@@ -34,47 +34,47 @@ public class TileEntityWeatherForecastRenderer extends TileEntitySpecialRenderer
     	
     	String descSeverity = "";
     	String descDist = "";
-    	String descWindAngleCloud = "Wind Angle Clouds: " + (int)WindReader.getWindAngle(var1.getWorldObj(), pos, WindReader.WindType.CLOUD);
-    	String descWindAngle = "Wind Angle Effect: " + (int)WindReader.getWindAngle(var1.getWorldObj(), pos, WindReader.WindType.DOMINANT);
-    	String descWindSpeed = "Wind Speed Effect: " + (((int)(WindReader.getWindSpeed(var1.getWorldObj(), pos, WindReader.WindType.DOMINANT) * 100F)) / 100F);
+    	String descWindAngleCloud = "Угол ветра (облака): " + (int)WindReader.getWindAngle(var1.getWorldObj(), pos, WindReader.WindType.CLOUD);
+    	String descWindAngle = "Угол ветра (эффект): " + (int)WindReader.getWindAngle(var1.getWorldObj(), pos, WindReader.WindType.DOMINANT);
+    	String descWindSpeed = "Скорость ветра (эффект): " + (((int)(WindReader.getWindSpeed(var1.getWorldObj(), pos, WindReader.WindType.DOMINANT) * 100F)) / 100F);
     	
     	String progression = "";
     	
     	if (so != null) {
     		
-    		progression = "Growing ";
+    		progression = "Усиливается ";
     		if (so.hasStormPeaked) {
-    			progression = "Dying ";
+    			progression = "Утихает ";
     		}
     		
     		if (so.levelCurIntensityStage >= StormObject.STATE_STAGE5 + 1) {
     			descSeverity = "????";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE5) {
-    			descSeverity = "F5 Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Hurricane";
+    			descSeverity = "Торнадо F5";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Ураган";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE4) {
-    			descSeverity = "F4 Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Tropical Cyclone Stage 4";
+    			descSeverity = "Торнадо F4";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Тропический циклон, стадия 4";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE3) {
-    			descSeverity = "F3 Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Tropical Cyclone Stage 3";
+    			descSeverity = "Торнадо F3";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Тропический циклон, стадия 3";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE2) {
-    			descSeverity = "F2 Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Tropical Cyclone Stage 2";
+    			descSeverity = "Торнадо F2";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Тропический циклон, стадия 2";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE1) {
-    			descSeverity = "F1 Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Tropical Cyclone Stage 1";
+    			descSeverity = "Торнадо F1";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Тропический циклон, стадия 1";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_FORMING) {
-    			descSeverity = "Sign of Tornado";
-    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Sign of Tropical Cyclone";
+    			descSeverity = "Признак торнадо";
+    			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Признак тропического циклона";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_HAIL) {
-    			descSeverity = "Hailstorm";
+    			descSeverity = "Град";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_HIGHWIND) {
-    			descSeverity = "High wind";
+    			descSeverity = "Сильный ветер";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_THUNDER) {
-    			descSeverity = "Thunderstorm";
+    			descSeverity = "Гроза";
     		} else if (so.attrib_precipitation) {
-    			descSeverity = "Rainstorm";
+    			descSeverity = "Ливень";
     			progression = "";
     		}
     		
@@ -90,7 +90,7 @@ public class TileEntityWeatherForecastRenderer extends TileEntitySpecialRenderer
     	float yOffset = 2.5F;
     	
     	//if (oldMode) {
-	    	renderLivingLabel("particles: " + particleCount, x, y + yOffset, z, 0, 200, 40, RenderManager.instance.playerViewY);
+	    	renderLivingLabel("частицы: " + particleCount, x, y + yOffset, z, 0, 200, 40, RenderManager.instance.playerViewY);
 	    	//renderLivingLabel("closest storm type: " + progression + descSeverity, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	//renderLivingLabel("closest storm dist: " + descDist, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	//if (so != null) renderLivingLabel("closest storm intensity: " + ((int)(so.levelCurStagesIntensity * 100F) / 100F), x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
