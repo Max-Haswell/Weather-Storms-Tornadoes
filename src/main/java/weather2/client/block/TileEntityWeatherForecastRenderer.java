@@ -48,7 +48,8 @@ public class TileEntityWeatherForecastRenderer extends TileEntitySpecialRenderer
     		}
     		
     		if (so.levelCurIntensityStage >= StormObject.STATE_STAGE5 + 1) {
-    			descSeverity = "????";
+    			descSeverity = "Торнадо EF6";
+			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Ураган, стадия 6";
     		} else if (so.levelCurIntensityStage >= StormObject.STATE_STAGE5) {
     			descSeverity = "Торнадо F5";
     			if (so.stormType == StormObject.TYPE_WATER) descSeverity = "Ураган";
@@ -99,6 +100,7 @@ public class TileEntityWeatherForecastRenderer extends TileEntitySpecialRenderer
 	    	renderLivingLabel(descWindAngle, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	renderLivingLabel(descWindSpeed, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
 	    	renderLivingLabel(tEnt.tornadoChance >= 100 ? "торнадо рядом!" : "шанс торнадо рядом: ~" + tEnt.tornadoChance + "%", x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY);
+	    	if (so != null && so.stormType == StormObject.TYPE_WATER && so.stormName != null && so.stormName.length() > 0) renderLivingLabel("ураган " + so.stormName, x, y + yOffset - 0.1F * index++, z, 1, RenderManager.instance.playerViewY); //v16 named hurricane
     	//} else {
     		
     		float sizeSimBoxDiameter = 2048;

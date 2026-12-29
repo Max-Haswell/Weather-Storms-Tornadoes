@@ -84,6 +84,14 @@ public class ConfigMisc implements IConfigCategory {
 	public static double Storm_Tornado_FunnelSpinMultiplier = 1.4D;
 	@ConfigComment("Сколько тиков (20 тиков = 1 секунда) горит огонь от огненного смерча, прежде чем сам погаснет; 0 = не тушить насильно")
 	public static int Storm_Tornado_FirenadoFireLifetimeTicks = 200;
+	@ConfigComment("Максимальная стадия торнадо/циклона: 5 = обычный предел F5, 6 = разрешить EF6")
+	public static int Storm_Tornado_MaxStage = 5;
+	@ConfigComment("Подкрашивать воронку смерча в цвет поверхности под ним (песок, снег, земля и т.д.)")
+	public static boolean Storm_Tornado_FunnelTintByGround = true;
+	@ConfigComment("Список простых имён классов сущностей, которых торнадо НЕ захватывает, через запятую (например EntityVillager)")
+	public static String Storm_Tornado_GrabEntityBlacklist = "";
+	@ConfigComment("Максимум тиков жизни естественного шторма (20 тиков = 1 секунда), 0 = без лимита; штормы от Машины погоды не ограничиваются")
+	public static int Storm_MaxLifetimeTicks = 0;
 	@ConfigComment("Сильный ветер сносит игрока (как в Weather1 и новых версиях мода)")
 	public static boolean Storm_WindPushPlayer = true;
 	@ConfigComment("Пыль у земли, показывающая направление и силу ветра при сильном ветре")

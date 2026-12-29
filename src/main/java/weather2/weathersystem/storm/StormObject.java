@@ -131,6 +131,7 @@ public class StormObject {
 	public static int STATE_STAGE3 = 7;
 	public static int STATE_STAGE4 = 8;
 	public static int STATE_STAGE5 = 9; //counts as hurricane for water
+	public static int STATE_STAGE6 = 10; //v16 EF6, enabled via Storm_Tornado_MaxStage=6
 	
 	//helper val, adjust with flags method
 	public static float levelStormIntensityFormingStartVal = STATE_FORMING;
@@ -150,6 +151,9 @@ public class StormObject {
 	public boolean attrib_waterSpout = false;
 	public boolean isFirenado = false; //v14: storm engulfed in flames (spawned via Weather Machine mode 7)
 	public List<int[]> temporaryFires = new ArrayList<int[]>(); //v15: {x,y,z,expiryTick} fires this storm started, extinguished on expiry
+	public String stormName = ""; //v16: named hurricanes (TYPE_WATER storms)
+	public int ticksAlive = 0; //v16: server-side lifetime counter
+	private static final String[] HURRICANE_NAMES = {"Arthur", "Bertha", "Cristobal", "Dolly", "Edouard", "Fay", "Gustav", "Hanna", "Ike", "Josephine", "Kyle", "Laura", "Marco", "Nana", "Omar", "Paloma", "Rene", "Sally", "Teddy", "Vicky", "Wilfred"};
 	
 	public void trackTemporaryFire(World world, int x, int y, int z) {
 		if (world.isRemote || ConfigMisc.Storm_Tornado_FirenadoFireLifetimeTicks <= 0) return;
@@ -247,6 +251,8 @@ public class StormObject {
 		}
 		//levelWater = 0;
 		levelWindMomentum = 0;
+		//v16: stage cap from config (5 = F5 max, 6 = EF6 allowed)
+		maxIntensityStage = STATE_FORMING + Math.max(1, Math.min(6, ConfigMisc.Storm_Tornado_MaxStage));
 		
 		//Weather.dbg("initialize temp to: " + levelTemperature + " - biome: " + bgb.biomeName);
 		
@@ -349,6 +355,7 @@ public class StormObject {
 		attrib_precipitation = newData.getBoolean("attrib_rain");
 		attrib_waterSpout = newData.getBoolean("attrib_waterSpout");
 		isFirenado = newData.getBoolean("isFirenado");
+		stormName = newData.getString("stormName");
 		
 		currentTopYBlock = newData.getInteger("currentTopYBlock");
 		
@@ -403,6 +410,7 @@ public class StormObject {
 		data.setBoolean("attrib_rain", attrib_precipitation);
 		data.setBoolean("attrib_waterSpout", attrib_waterSpout);
 		data.setBoolean("isFirenado", isFirenado);
+		data.setString("stormName", stormName);
 		
 		data.setInteger("currentTopYBlock", currentTopYBlock);
 		
@@ -512,6 +520,21 @@ public class StormObject {
 			cachedData.setBoolean(key, newVal);
 		}
 		
+		public String getString(String key) {
+			if (!newData.hasKey(key))
+				newData.setString(key, cachedData.getString(key));
+			return newData.getString(key);
+		}
+		
+		public void setString(String key, String newVal) {
+			String cachedVal = cachedData.hasKey(key) ? cachedData.getString(key) : "";
+			if (newVal == null) newVal = "";
+			if (!cachedData.hasKey(key) || !cachedVal.equals(newVal) || forced) {
+				newData.setString(key, newVal);
+			}
+			cachedData.setString(key, newVal);
+		}
+		
 		public float getFloat(String key) {
 			if (!newData.hasKey(key))
 				newData.setFloat(key, cachedData.getFloat(key));
@@ -548,6 +571,20 @@ public class StormObject {
 		posGround.yCoord = currentTopYBlock;
 		
 		Side side = FMLCommonHandler.instance().getEffectiveSide();
+		//v16: server-side lifetime limit (natural storms only) + hurricane naming
+		if (side == Side.SERVER) {
+			ticksAlive++;
+			if (ConfigMisc.Storm_MaxLifetimeTicks > 0 && naturallySpawned && ticksAlive > ConfigMisc.Storm_MaxLifetimeTicks && !isDead) {
+				isDead = true;
+				WeatherManagerServer wm = (WeatherManagerServer)manager;
+				wm.removeStormObject(ID);
+				wm.syncStormRemove(this);
+				return;
+			}
+			if (stormType == TYPE_WATER && levelCurIntensityStage >= STATE_FORMING && (stormName == null || stormName.length() == 0)) {
+				stormName = HURRICANE_NAMES[new Random().nextInt(HURRICANE_NAMES.length)];
+			}
+		}
 		if (side == Side.CLIENT) {
 			if (!WeatherUtil.isPaused()) {
 				
@@ -1706,6 +1743,17 @@ public class StormObject {
 			sizeMaxFunnelParticles = 600;
 		}
 		
+		//v16: funnel tint by surface block under the storm (firenado glows instead, see color line below)
+		float groundTintR = 1F, groundTintG = 1F, groundTintB = 1F;
+		if (ConfigMisc.Storm_Tornado_FunnelTintByGround && !isFirenado) {
+			Block groundBlock = manager.getWorld().getBlock((int)pos.xCoord, (int)posGround.yCoord, (int)pos.zCoord);
+			if (groundBlock == Blocks.sand || groundBlock == Blocks.sandstone) { groundTintR = 0.82F; groundTintG = 0.74F; groundTintB = 0.5F; }
+			else if (groundBlock == Blocks.snow || groundBlock == Blocks.snow_layer) { groundTintR = 1.05F; groundTintG = 1.05F; groundTintB = 1.1F; }
+			else if (groundBlock == Blocks.dirt || groundBlock == Blocks.grass || groundBlock == Blocks.mycelium) { groundTintR = 0.62F; groundTintG = 0.52F; groundTintB = 0.4F; }
+			else if (groundBlock == Blocks.netherrack) { groundTintR = 0.85F; groundTintG = 0.35F; groundTintB = 0.3F; }
+			else if (groundBlock == Blocks.gravel) { groundTintR = 0.6F; groundTintG = 0.58F; groundTintB = 0.57F; }
+			else if (groundBlock.getMaterial().isLiquid()) { groundTintR = 0.55F; groundTintG = 0.65F; groundTintB = 0.85F; }
+		}
 		//spawn funnel
 		if (isTornadoFormingOrGreater() || (attrib_waterSpout)) {
 			if (this.manager.getWorld().getTotalWorldTime() % (delay + ConfigMisc.Storm_ParticleSpawnDelay) == 0) {
@@ -1746,7 +1794,7 @@ public class StormObject {
 								particle.setRBGColorF(finalBright-0.2F, finalBright-0.2F, finalBright);
 							} else {
 								particle.setScale(250);
-								if (isFirenado) { particle.setRBGColorF(1.0F, 0.35F + rand.nextFloat() * 0.25F, 0.08F); } else { particle.setRBGColorF(finalBright, finalBright, finalBright); } //v14 firenado glow
+								if (isFirenado) { particle.setRBGColorF(1.0F, 0.35F + rand.nextFloat() * 0.25F, 0.08F); } else { particle.setRBGColorF(finalBright * groundTintR, finalBright * groundTintG, finalBright * groundTintB); } //v14 firenado glow
 							}
 							
 							

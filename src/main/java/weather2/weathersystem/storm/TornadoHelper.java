@@ -1,5 +1,6 @@
 package weather2.weathersystem.storm;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -7,6 +8,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
@@ -26,6 +28,27 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 public class TornadoHelper {
+	private static String grabBlacklistSource = null;
+	private static List<String> grabBlacklistCache = new ArrayList<String>();
+	
+	//v16: entity classes the tornado refuses to grab (config Storm_Tornado_GrabEntityBlacklist)
+	private boolean isGrabBlacklisted(Entity ent) {
+		String src = ConfigMisc.Storm_Tornado_GrabEntityBlacklist;
+		if (src == null || src.trim().length() == 0) return false;
+		if (grabBlacklistSource == null || !grabBlacklistSource.equals(src)) {
+			grabBlacklistSource = src;
+			grabBlacklistCache.clear();
+			for (String part : src.split(",")) {
+				String trimmed = part.trim();
+				if (trimmed.length() > 0) grabBlacklistCache.add(trimmed);
+			}
+		}
+		String simple = ent.getClass().getSimpleName();
+		for (String blacklisted : grabBlacklistCache) {
+			if (blacklisted.equals(simple) || blacklisted.equals(ent.getClass().getName())) return true;
+		}
+		return false;
+	}
 	
 	public StormObject storm;
 	
@@ -575,6 +598,21 @@ public class TornadoHelper {
         List list = parWorld.getEntitiesWithinAABB(Entity.class, aabb.expand(dist, this.storm.maxHeight * 3, dist));
         boolean foundEnt = false;
         int killCount = 0;
+        //v16: squidnado - water tornadoes/cyclones gather squids into the funnel (server only, capped)
+        if (!parWorld.isRemote && list != null && parWorld.rand.nextInt(60) == 0 && (storm.stormType == StormObject.TYPE_WATER || storm.attrib_waterSpout) && storm.levelCurIntensityStage >= StormObject.STATE_FORMING) {
+            int squidCount = 0;
+            for (int si = 0; si < list.size(); si++) {
+                if (list.get(si) instanceof EntitySquid) squidCount++;
+            }
+            if (squidCount < 20) {
+                double squidAngle = parWorld.rand.nextDouble() * Math.PI * 2D;
+                double squidRadius = 4D + parWorld.rand.nextDouble() * 8D;
+                int squidY = Math.max(2, storm.currentTopYBlock - 1);
+                EntitySquid squid = new EntitySquid(parWorld);
+                squid.setPosition(storm.pos.xCoord + Math.cos(squidAngle) * squidRadius, (double)squidY, storm.pos.zCoord + Math.sin(squidAngle) * squidRadius);
+                parWorld.spawnEntityInWorld(squid);
+            }
+        }
 
         if (list != null)
         {
@@ -584,7 +622,8 @@ public class TornadoHelper {
 
                 if ((!(entity1 instanceof EntityPlayer) || ConfigMisc.Storm_Tornado_grabPlayer))
                 {
-                	if (!(entity1 instanceof EntityPlayer) && ConfigMisc.Storm_Tornado_grabPlayersOnly) {
+                	if (isGrabBlacklisted(entity1)) { continue; } //v16 entity grab blacklist (applies regardless of grabPlayersOnly)
+					if (!(entity1 instanceof EntityPlayer) && ConfigMisc.Storm_Tornado_grabPlayersOnly) {
                 		continue;
                 	}
                     if (getDistanceXZ(storm.posBaseFormationPos, entity1.posX, entity1.posY, entity1.posZ) < dist)
