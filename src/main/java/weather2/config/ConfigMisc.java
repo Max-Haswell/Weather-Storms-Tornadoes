@@ -52,8 +52,8 @@ public class ConfigMisc implements IConfigCategory {
 	public static boolean Storm_Tornado_ShelterProtectsFromPull = true;
 	@ConfigComment("Prevent grabbing of non players")
 	public static boolean Storm_Tornado_grabPlayersOnly = false;
-	@ConfigComment("Tear up blocks from the ground based on conditions defined")
-	public static boolean Storm_Tornado_grabBlocks = true;
+	@ConfigComment("Tear up blocks from the ground based on conditions defined. Default OFF: tornadoes do not damage or grab blocks; set true to restore block destruction")
+	public static boolean Storm_Tornado_grabBlocks = false;
 	@ConfigComment("Grab blocks based on how well a diamond axe can mine the block, so mostly wooden blocks")
 	public static boolean Storm_Tornado_GrabCond_StrengthGrabbing = true;
 	@ConfigComment("Use a list of blocks instead of grabbing based on calculated strength of block")

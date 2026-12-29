@@ -27,7 +27,7 @@ import cpw.mods.fml.common.network.NetworkRegistry;
 
 //@NetworkMod(channels = { "WeatherData", "EZGuiData" }, clientSideRequired = true, serverSideRequired = true, packetHandler = WeatherPacketHandler.class)
 //keep this version in sync with build.gradle (processResources only expands mcmod.info)
-@Mod(modid = "weather2", name="weather2", version="v3")
+@Mod(modid = "weather2", name="weather2", version="v4")
 public class Weather {
 	
 	@Mod.Instance( value = "weather2" )
