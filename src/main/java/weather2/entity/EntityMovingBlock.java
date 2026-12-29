@@ -446,6 +446,12 @@ public class EntityMovingBlock extends Entity implements IEntityAdditionalSpawnD
                 }
             }
         }
+        //v15: fire placed by a landing flying fire block burns out on its own too
+        if (this.tile == Blocks.fire && this.owner != null)
+        {
+            this.owner.trackTemporaryFire(this.worldObj, var1, var2, var3);
+            this.owner.trackTemporaryFire(this.worldObj, var1, var2 + 1, var3);
+        }
     }
 
     public boolean attackEntityFrom(Entity var1, int var2)

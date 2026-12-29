@@ -149,6 +149,33 @@ public class StormObject {
 	public boolean attrib_precipitation = false;
 	public boolean attrib_waterSpout = false;
 	public boolean isFirenado = false; //v14: storm engulfed in flames (spawned via Weather Machine mode 7)
+	public List<int[]> temporaryFires = new ArrayList<int[]>(); //v15: {x,y,z,expiryTick} fires this storm started, extinguished on expiry
+	
+	public void trackTemporaryFire(World world, int x, int y, int z) {
+		if (world.isRemote || ConfigMisc.Storm_Tornado_FirenadoFireLifetimeTicks <= 0) return;
+		temporaryFires.add(new int[] { x, y, z, (int)(world.getTotalWorldTime() + ConfigMisc.Storm_Tornado_FirenadoFireLifetimeTicks) });
+		if (temporaryFires.size() > 300) {
+			int[] oldest = temporaryFires.remove(0);
+			if (world.getBlock(oldest[0], oldest[1], oldest[2]) == Blocks.fire) {
+				world.setBlock(oldest[0], oldest[1], oldest[2], Blocks.air, 0, 2);
+			}
+		}
+	}
+	
+	public void tickTemporaryFires(World world) {
+		if (world.isRemote || temporaryFires.isEmpty()) return;
+		long now = world.getTotalWorldTime();
+		Iterator<int[]> it = temporaryFires.iterator();
+		while (it.hasNext()) {
+			int[] f = it.next();
+			if (now >= f[3] || world.getBlock(f[0], f[1], f[2]) != Blocks.fire) {
+				if (world.getBlock(f[0], f[1], f[2]) == Blocks.fire) {
+					world.setBlock(f[0], f[1], f[2], Blocks.air, 0, 2);
+				}
+				it.remove();
+			}
+		}
+	}
 	
 	//copied from EntTornado
 	//buildup var - unused in new system currently, but might be needed for touchdown effect
@@ -711,6 +738,7 @@ public class StormObject {
 		if (size == 0) size = 1;
 		if (maxSize == 0) maxSize = 1;
 		
+		tickTemporaryFires(world); //v15: firenado fires extinguish themselves on expiry
 		currentTopYBlock = world.getHeightValue(MathHelper.floor_double(pos.xCoord), MathHelper.floor_double(pos.zCoord));
 		//Weather.dbg("currentTopYBlock: " + currentTopYBlock);
 		if (levelCurIntensityStage >= STATE_THUNDER) {
@@ -734,7 +762,7 @@ public class StormObject {
 			if (world.checkChunksExist(fx, fy, fz, fx, fy, fz)) {
 				net.minecraft.block.Block below = world.getBlock(fx, fy - 1, fz);
 				if (below != net.minecraft.init.Blocks.air && below != net.minecraft.init.Blocks.water && below != net.minecraft.init.Blocks.flowing_water && below != net.minecraft.init.Blocks.lava && below != net.minecraft.init.Blocks.flowing_lava && below != net.minecraft.init.Blocks.bedrock && world.getBlock(fx, fy, fz) == net.minecraft.init.Blocks.air) {
-					world.setBlock(fx, fy, fz, net.minecraft.init.Blocks.fire, 0, 2);
+					if (world.setBlock(fx, fy, fz, net.minecraft.init.Blocks.fire, 0, 2)) { trackTemporaryFire(world, fx, fy, fz); } //v15 tracked: burns out on its own
 				}
 			}
 		}

@@ -82,6 +82,8 @@ public class ConfigMisc implements IConfigCategory {
 	public static int Storm_Tornado_aimAtPlayerAngleVariance = 5;
 	@ConfigComment("Множитель скорости вращения воронки смерча (новейшие версии: воронка крутится намного быстрее и выглядит жёстче при формировании)")
 	public static double Storm_Tornado_FunnelSpinMultiplier = 1.4D;
+	@ConfigComment("Сколько тиков (20 тиков = 1 секунда) горит огонь от огненного смерча, прежде чем сам погаснет; 0 = не тушить насильно")
+	public static int Storm_Tornado_FirenadoFireLifetimeTicks = 200;
 	@ConfigComment("Сильный ветер сносит игрока (как в Weather1 и новых версиях мода)")
 	public static boolean Storm_WindPushPlayer = true;
 	@ConfigComment("Пыль у земли, показывающая направление и силу ветра при сильном ветре")
