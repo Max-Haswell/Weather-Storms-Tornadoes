@@ -109,6 +109,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          name: Weather2 Storms & Tornadoes - ${{ github.ref_name }}
+          name: Weather Storms Tornadoes - ${{ github.ref_name }}
           body_path: release_notes.md
           files: release/*.jar
