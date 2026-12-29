@@ -131,9 +131,9 @@ public class TornadoHelper {
             }
         }
 
-        //tornado rips out loose surface plants and flings them around (they join the funnel as
+        //tornado rips out specific loose surface plants and flings them around (they join the funnel as
         //flying blocks and get scattered when they fall out), instead of destroying the ground:
-        //vanilla tall grass/fern, Biomes O' Plenty foliage and lilypads - see isScatterablePlant.
+        //ONLY the owner-named blocks - see isScatterablePlant.
         //Independent of grabBlocks (off by default since v4): terrain stays protected, only plants scatter.
         if (!parWorld.isRemote && ConfigMisc.Storm_Tornado_ScatterPlants)
         {
@@ -477,15 +477,16 @@ public class TornadoHelper {
         return seesLight;
     }
 
-    //loose surface plants a tornado may rip out whole and fling around: vanilla tall grass/fern and
-    //Biomes O' Plenty foliage/lilypads, matched by block identity resolved from registry names
-    //(no hardcoded block IDs, no hard dependency on BOP being installed)
+    //the EXACT owner-named list of plants a tornado may rip out whole and fling around (nothing else):
+    //minecraft:tallgrass:1, BiomesOPlenty:foliage:1, BiomesOPlenty:lilyBop:0 and BiomesOPlenty:lilyBop:2.
+    //Matched by block identity resolved from registry names (no hardcoded block IDs, no hard
+    //dependency on BOP being installed). Add blocks here ONLY when the owner names them.
     public boolean isScatterablePlant(Block block, int meta)
     {
         if (block == Blocks.tallgrass)
         {
-            //1 = tall grass, 2 = fern (same block; metadata 0 is reserved vanilla-wise)
-            return meta == 1 || meta == 2;
+            //owner-named: minecraft:tallgrass:1 only (fern/meta 2 deliberately NOT included)
+            return meta == 1;
         }
         resolveBopPlants();
         if (block == bopFoliageBlock)
