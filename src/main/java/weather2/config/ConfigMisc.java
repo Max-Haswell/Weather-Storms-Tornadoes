@@ -56,6 +56,8 @@ public class ConfigMisc implements IConfigCategory {
 	public static boolean Storm_Tornado_grabBlocks = false;
 	@ConfigComment("Where the tornado passes over the surface, grass blocks turn into dirt (like sheep eating grass away) instead of being ripped up")
 	public static boolean Storm_Tornado_TurnGrassToDirt = true;
+	@ConfigComment("Tornadoes rip out loose surface plants (vanilla tall grass/fern, Biomes O' Plenty foliage and lilypads) and fling them around; terrain blocks stay protected by the grabBlocks setting")
+	public static boolean Storm_Tornado_ScatterPlants = true;
 	@ConfigComment("Grab blocks based on how well a diamond axe can mine the block, so mostly wooden blocks")
 	public static boolean Storm_Tornado_GrabCond_StrengthGrabbing = true;
 	@ConfigComment("Use a list of blocks instead of grabbing based on calculated strength of block")

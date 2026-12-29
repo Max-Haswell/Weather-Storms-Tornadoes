@@ -18,7 +18,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "v6" // sequential: v1 first, v2 embedded, v3 shelter fix, v4 no block damage default, v5 grass scuffing, v6 fsync-tolerant save
+version = "v7" // sequential: v1, v2 embedded, v3 shelter, v4 no block damage, v5 grass scuff, v6 fsync save, v7 scatter plants
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 

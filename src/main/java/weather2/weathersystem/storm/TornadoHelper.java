@@ -41,6 +41,10 @@ public class TornadoHelper {
     public int tornadoBaseSize = 5;
     public int grabDist = 100;
     
+    private Block bopFoliageBlock;
+    private Block bopLilyBopBlock;
+    private boolean bopPlantsResolved = false;
+    
     //potentially an issue var
     public boolean lastTickPlayerClose;
 	
@@ -103,9 +107,10 @@ public class TornadoHelper {
         //tornado scuffs the ground it passes over: surface grass turns to dirt, like sheep grazing it away
         //(independent of block grabbing, which is off by default; old grass->dirt conversion inside the
         //grab loop below no longer runs when grabbing is disabled, hence this separate pass)
+        int scuffRadius = Math.min(14, tornadoBaseSize / 4 + 2);
+
         if (!parWorld.isRemote && ConfigMisc.Storm_Tornado_TurnGrassToDirt && storm.stormType != storm.TYPE_WATER)
         {
-            int scuffRadius = Math.min(14, tornadoBaseSize / 4 + 2);
             int cx = MathHelper.floor_double(storm.pos.xCoord);
             int cz = MathHelper.floor_double(storm.pos.zCoord);
             for (int dx = -scuffRadius; dx <= scuffRadius; dx++)
@@ -121,6 +126,58 @@ public class TornadoHelper {
                     if (parWorld.getBlock(x, y, z) == Blocks.grass && parWorld.getBlockMetadata(x, y, z) == 0)
                     {
                         parWorld.setBlock(x, y, z, Blocks.dirt);
+                    }
+                }
+            }
+        }
+
+        //tornado rips out loose surface plants and flings them around (they join the funnel as
+        //flying blocks and get scattered when they fall out), instead of destroying the ground:
+        //vanilla tall grass/fern, Biomes O' Plenty foliage and lilypads - see isScatterablePlant.
+        //Independent of grabBlocks (off by default since v4): terrain stays protected, only plants scatter.
+        if (!parWorld.isRemote && ConfigMisc.Storm_Tornado_ScatterPlants)
+        {
+            //do not tear plants nobody is around to see (same guard as tryRip)
+            if (parWorld.getClosestPlayer(storm.posBaseFormationPos.xCoord, storm.posBaseFormationPos.yCoord, storm.posBaseFormationPos.zCoord, 140) != null)
+            {
+                int cx = MathHelper.floor_double(storm.pos.xCoord);
+                int cz = MathHelper.floor_double(storm.pos.zCoord);
+                outer:
+                for (int dx = -scuffRadius; dx <= scuffRadius; dx++)
+                {
+                    for (int dz = -scuffRadius; dz <= scuffRadius; dz++)
+                    {
+                        if (tickGrabCount >= ConfigMisc.Storm_Tornado_maxBlocksGrabbedPerTick || blockCount > ConfigMisc.Storm_Tornado_maxBlocksPerStorm) break outer;
+                        if (dx * dx + dz * dz > scuffRadius * scuffRadius) continue;
+                        if (rand.nextInt(2) != 0) continue;
+                        int x = cx + dx;
+                        int z = cz + dz;
+                        int surfaceY = parWorld.getHeightValue(x, z) - 1;
+                        if (surfaceY < 0 || surfaceY > 255) continue;
+                        //plants sit on the surface block; lilypads float on top of the water column above it
+                        int y = surfaceY + 1;
+                        int scanLimit = Math.min(255, surfaceY + 16);
+                        while (y <= scanLimit)
+                        {
+                            Block block = parWorld.getBlock(x, y, z);
+                            if (block == Blocks.water || block == Blocks.flowing_water)
+                            {
+                                y++;
+                                continue;
+                            }
+                            if (isScatterablePlant(block, parWorld.getBlockMetadata(x, y, z)))
+                            {
+                                //EntityMovingBlock reads block+metadata from the world in its constructor
+                                EntityMovingBlock mBlock = new EntityMovingBlock(parWorld, x, y, z, block, storm);
+                                mBlock.setPosition(x, y, z);
+                                parWorld.spawnEntityInWorld(mBlock);
+                                parWorld.setBlock(x, y, z, Blocks.air, 0, 3);
+                                blockCount++;
+                                tickGrabCount++;
+                                ripCount++;
+                            }
+                            break;
+                        }
                     }
                 }
             }
@@ -418,6 +475,38 @@ public class TornadoHelper {
         }
 
         return seesLight;
+    }
+
+    //loose surface plants a tornado may rip out whole and fling around: vanilla tall grass/fern and
+    //Biomes O' Plenty foliage/lilypads, matched by block identity resolved from registry names
+    //(no hardcoded block IDs, no hard dependency on BOP being installed)
+    public boolean isScatterablePlant(Block block, int meta)
+    {
+        if (block == Blocks.tallgrass)
+        {
+            //1 = tall grass, 2 = fern (same block; metadata 0 is reserved vanilla-wise)
+            return meta == 1 || meta == 2;
+        }
+        resolveBopPlants();
+        if (block == bopFoliageBlock)
+        {
+            return meta == 1;
+        }
+        if (block == bopLilyBopBlock)
+        {
+            return meta == 0 || meta == 2;
+        }
+        return false;
+    }
+
+    private void resolveBopPlants()
+    {
+        if (bopPlantsResolved) return;
+        bopPlantsResolved = true;
+        Object foliage = Block.blockRegistry.getObject("BiomesOPlenty:foliage");
+        if (foliage instanceof Block) bopFoliageBlock = (Block) foliage;
+        Object lily = Block.blockRegistry.getObject("BiomesOPlenty:lilyBop");
+        if (lily instanceof Block) bopLilyBopBlock = (Block) lily;
     }
 
     public boolean canGrab(World parWorld, Block blockID)
