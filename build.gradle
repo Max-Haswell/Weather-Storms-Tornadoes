@@ -34,7 +34,7 @@ repositories {
 
 apply plugin: 'forge'
 
-version = "v20" // sequential: ..v17 RU commands+op-only+EF7-10+sensor, v18 1.12.2 audit backports, v19 crash-hardening audit, v20 shelter ceiling fix
+version = "v22" // sequential: ..v17 RU commands+op-only+EF7-10+sensor, v18 1.12.2 audit backports, v19 crash-hardening audit, v20 shelter ceiling fix, v21 EventHandler log fix, v22 lightning fireChance logic + resource-leak fixes
 group= "weather2" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
 archivesBaseName = "weather2-1.7.10"
 

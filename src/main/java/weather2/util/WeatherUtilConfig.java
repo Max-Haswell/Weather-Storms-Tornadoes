@@ -451,13 +451,15 @@ public class WeatherUtilConfig {
 			fileURL = CoroUtilFile.getMinecraftSaveFolderPath() + File.separator + "Weather2" + File.separator + "EZGUIConfigServerData.dat";
 		}
 		
+		FileOutputStream fos = null;
 		try {
-			FileOutputStream fos = new FileOutputStream(fileURL);
-	    	CompressedStreamTools.writeCompressed(parData, fos);
-	    	fos.close();
+			fos = new FileOutputStream(fileURL);
+			CompressedStreamTools.writeCompressed(parData, fos);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			Weather.dbg("Error writing Weather2 EZ GUI data");
+		} finally {
+			if (fos != null) try { fos.close(); } catch (Exception ex2) { ex2.printStackTrace(); }
 		}
 	}
 	
@@ -472,7 +474,13 @@ public class WeatherUtilConfig {
 		
 		try {
 			if ((new File(fileURL)).exists()) {
-				data = CompressedStreamTools.readCompressed(new FileInputStream(fileURL));
+				FileInputStream fis = null;
+				try {
+					fis = new FileInputStream(fileURL);
+				data = CompressedStreamTools.readCompressed(fis);
+				} finally {
+					if (fis != null) try { fis.close(); } catch (Exception ex2) { /*v22*/ }
+				}
 			}
 		} catch (Exception ex) {
 			ex.printStackTrace();

@@ -35,7 +35,13 @@ public class PlayerData {
 			String fileURL = CoroUtilFile.getWorldSaveFolderPath() + CoroUtilFile.getWorldFolderName() + File.separator + "weather2" + File.separator + "PlayerData" + File.separator + username + ".dat";
 			
 			if ((new File(fileURL)).exists()) {
-				playerData = CompressedStreamTools.readCompressed(new FileInputStream(fileURL));
+				FileInputStream fis = null;
+				try {
+					fis = new FileInputStream(fileURL);
+				playerData = CompressedStreamTools.readCompressed(fis);
+				} finally {
+					if (fis != null) try { fis.close(); } catch (Exception ex2) { /*v22*/ }
+				}
 			}
 		} catch (Exception ex) {
 			//Weather.dbg("no saved data found for " + username);
@@ -67,13 +73,15 @@ public class PlayerData {
 		
 		String fileURL = CoroUtilFile.getWorldSaveFolderPath() + CoroUtilFile.getWorldFolderName() + File.separator + "weather2" + File.separator + "PlayerData" + File.separator + username + ".dat";
 		
+		FileOutputStream fos = null;
 		try {
-			FileOutputStream fos = new FileOutputStream(fileURL);
-	    	CompressedStreamTools.writeCompressed(parData, fos);
-	    	fos.close();
+			fos = new FileOutputStream(fileURL);
+			CompressedStreamTools.writeCompressed(parData, fos);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			Weather.dbg("Error writing Weather2 player data for " + username);
+		} finally {
+			if (fos != null) try { fos.close(); } catch (Exception ex2) { ex2.printStackTrace(); }
 		}
 	}
 	
