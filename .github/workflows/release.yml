@@ -65,11 +65,43 @@ jobs:
               print('::error title=%s (part %d)::%s' % (title, i // 1500 + 1, chunk))
           EOF
 
+      # maven.minecraftforge.net occasionally truncates large jars mid-download
+      # (observed: scala-compiler-2.11.1.jar, expected 13449765 bytes, received
+      # 11553656 -> "Premature end of Content-Length delimited message body", which
+      # fails the whole build). Pre-fetch it with curl (retries + resume) into the
+      # local file repo declared first in build.gradle, so Gradle resolves it locally
+      # and never touches the flaky CDN for this artifact.
+      - name: Pre-fetch flaky dependency (scala-compiler)
+        run: |
+          mkdir -p /tmp/w2-local-maven/org/scala-lang/scala-compiler/2.11.1
+          cd /tmp/w2-local-maven/org/scala-lang/scala-compiler/2.11.1
+          for ext in pom jar; do
+            curl -sL --retry 8 --retry-all-errors --retry-delay 5 -C - \
+              "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" \
+              -o "scala-compiler-2.11.1.$ext"
+            # curl -C - resumes partial downloads; verify content-length matches
+            expected=$(curl -sI "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
+            actual=$(stat -c%s "scala-compiler-2.11.1.$ext")
+            if [ -n "$expected" ] && [ "$actual" -ne "$expected" ]; then
+              echo "pre-fetch mismatch for $ext (expected $expected, got $actual) - retrying from scratch"
+              rm -f "scala-compiler-2.11.1.$ext"
+              curl -sL --retry 10 --retry-all-errors --retry-delay 10 "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" -o "scala-compiler-2.11.1.$ext"
+            fi
+            echo "scala-compiler-2.11.1.$ext: $actual bytes"
+          done
+
       - name: Build Weather2 (CoroUtil embedded)
         run: |
           set +e
           gradle setupCIWorkspace build --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/weather-build.log"
           code=${PIPESTATUS[0]}
+          # One retry: transient CDN truncation/timeout can fail a download even with
+          # the pre-fetch above (other large jars). The second run resumes from cache.
+          if [ "$code" -ne 0 ]; then
+            echo "First build attempt failed; retrying once"
+            gradle setupCIWorkspace build --stacktrace 2>&1 | tee "$GITHUB_WORKSPACE/weather-build.log"
+            code=${PIPESTATUS[0]}
+          fi
           if [ "$code" -ne 0 ]; then python3 /tmp/report.py "$GITHUB_WORKSPACE/weather-build.log" "Weather2-build-failed"; fi
           exit $code
 
