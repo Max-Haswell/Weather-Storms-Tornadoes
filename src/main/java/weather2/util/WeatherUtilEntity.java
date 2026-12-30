@@ -251,6 +251,14 @@ public class WeatherUtilEntity {
 			return true;
 		}
 		
+		//v20: a solid ceiling/roof directly above the player protects from the overhead pull.
+		//The diagonal ray below only reaches centerY + max(4, distXZ) toward the storm, so it can
+		//miss a low overhang (player under blocks) or a high ceiling in a small house.
+		Vec3 ceilingTarget = Vec3.createVectorHelper(parEnt.posX, Math.min(255D, centerY + 24D), parEnt.posZ);
+		if (world.rayTraceBlocks(from, ceilingTarget) != null) {
+			return true;
+		}
+		
 		double dx = stormX - parEnt.posX;
 		double dz = stormZ - parEnt.posZ;
 		double distXZ = Math.sqrt(dx * dx + dz * dz);
