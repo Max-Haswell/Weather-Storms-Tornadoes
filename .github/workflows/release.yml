@@ -65,30 +65,37 @@ jobs:
               print('::error title=%s (part %d)::%s' % (title, i // 1500 + 1, chunk))
           EOF
 
-      # maven.minecraftforge.net occasionally truncates large jars mid-download
-      # (observed: scala-compiler-2.11.1.jar, expected 13449765 bytes, received
-      # 11553656 -> "Premature end of Content-Length delimited message body", which
-      # fails the whole build). Pre-fetch it with curl (retries + resume) into the
-      # local file repo declared first in build.gradle, so Gradle resolves it locally
-      # and never touches the flaky CDN for this artifact.
-      - name: Pre-fetch flaky dependency (scala-compiler)
+      # maven.minecraftforge.net intermittently breaks downloads: it truncates large jars
+      # (observed: scala-compiler-2.11.1.jar, expected 13449765 bytes, received 11553656
+      # -> "Premature end of Content-Length delimited message body") and 404s others
+      # (observed: RetroGuard-3.6.6.jar, "Could not find RetroGuard.jar"), either of which
+      # fails the whole build. Pre-fetch the known-flaky artifacts with curl (retries +
+      # resume + byte-count verification) into the local file repo declared first in
+      # build.gradle (both project and buildscript classpath), so Gradle resolves them
+      # locally and never touches the flaky CDN for these artifacts.
+      - name: Pre-fetch flaky dependencies
         run: |
-          mkdir -p /tmp/w2-local-maven/org/scala-lang/scala-compiler/2.11.1
-          cd /tmp/w2-local-maven/org/scala-lang/scala-compiler/2.11.1
-          for ext in pom jar; do
+          fetch() {
+            local group_path="$1" artifact="$2" version="$3" ext="$4"
+            local dir="/tmp/w2-local-maven/$group_path/$artifact/$version"
+            mkdir -p "$dir"
+            cd "$dir"
             curl -sL --retry 8 --retry-all-errors --retry-delay 5 -C - \
-              "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" \
-              -o "scala-compiler-2.11.1.$ext"
-            # curl -C - resumes partial downloads; verify content-length matches
-            expected=$(curl -sI "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
-            actual=$(stat -c%s "scala-compiler-2.11.1.$ext")
+              "https://maven.minecraftforge.net/$group_path/$artifact/$version/$artifact-$version.$ext" \
+              -o "$artifact-$version.$ext"
+            expected=$(curl -sI "https://maven.minecraftforge.net/$group_path/$artifact/$version/$artifact-$version.$ext" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
+            actual=$(stat -c%s "$artifact-$version.$ext")
             if [ -n "$expected" ] && [ "$actual" -ne "$expected" ]; then
-              echo "pre-fetch mismatch for $ext (expected $expected, got $actual) - retrying from scratch"
-              rm -f "scala-compiler-2.11.1.$ext"
-              curl -sL --retry 10 --retry-all-errors --retry-delay 10 "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.$ext" -o "scala-compiler-2.11.1.$ext"
+              echo "pre-fetch mismatch for $artifact-$version.$ext (expected $expected, got $actual) - retrying from scratch"
+              rm -f "$artifact-$version.$ext"
+              curl -sL --retry 10 --retry-all-errors --retry-delay 10 "https://maven.minecraftforge.net/$group_path/$artifact/$version/$artifact-$version.$ext" -o "$artifact-$version.$ext"
             fi
-            echo "scala-compiler-2.11.1.$ext: $actual bytes"
-          done
+            echo "$artifact-$version.$ext: $(stat -c%s "$artifact-$version.$ext") bytes"
+          }
+          fetch "org/scala-lang/scala-compiler" "scala-compiler" "2.11.1" "pom"
+          fetch "org/scala-lang/scala-compiler" "scala-compiler" "2.11.1" "jar"
+          fetch "de/oceanlabs/mcp/RetroGuard" "RetroGuard" "3.6.6" "pom"
+          fetch "de/oceanlabs/mcp/RetroGuard" "RetroGuard" "3.6.6" "jar"
 
       - name: Build Weather2 (CoroUtil embedded)
         run: |

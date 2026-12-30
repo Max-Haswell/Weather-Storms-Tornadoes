@@ -1,5 +1,11 @@
 buildscript {
     repositories {
+        // CI-only local maven mirror, declared FIRST: maven.minecraftforge.net intermittently
+        // truncates large jars or 404s them (observed: scala-compiler-2.11.1.jar truncation,
+        // RetroGuard-3.6.6.jar not-found), which aborts the whole build. The workflow
+        // pre-fetches those artifacts with curl (retries + resume) into /tmp/w2-local-maven,
+        // so the buildscript classpath resolves them locally. Missing/empty dir is harmless locally.
+        maven { url "file:///tmp/w2-local-maven" }
         //explicit https urls: Gradle 2.x era defaults (incl. mavenCentral()) use plain http
         maven { url = "https://repo1.maven.org/maven2" }
         maven {
