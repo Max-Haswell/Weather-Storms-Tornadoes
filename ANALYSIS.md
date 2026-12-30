@@ -811,3 +811,41 @@ weather2, подсистемы 1.12 (шейдеры листвы, TornadoFunnel,
 (полная крыша дома, навес, блоки над игроком — включая стекло, т.к. `rayTraceBlocks` учитывает
  bounding box прозрачных сплошных блоков) теперь блокирует тягу торнадо. Проблема «под блоками»
 и «в доме с потолком» решена.
+
+---
+
+## 33. Аудит ошибок кода: находки и исправления (v22)
+
+Проверен весь код по пунктам. Найдено **3 реальных проблемы**, все исправлены:
+
+1. **Инвертированная логика шанса пожара от молнии** (`EntityLightningBolt.java`, конструктор).
+   Условие `(fireChance == 0 || rand.nextInt(fireChance) == 0)`: при `fireChance == 0`
+   (конфиг = «пожар никогда») первая скобка делает условие **истинным** → огонь создавался
+   **всегда**. В пути `tick()` (строка 113, v19) семантика уже была правильная
+   (`fireChance > 0 && ...`), только конструктор остался со старой логикой.
+   **Решение:** замена на `fireChance > 0 && rand.nextInt(fireChance) == 0`.
+
+2. **Resource leak в `PlayerData.java`** (`loadPlayerNBT` строка 38, `writePlayerNBT`).
+   `new FileInputStream(...)` передаётся прямо в `CompressedStreamTools.readCompressed`,
+   который в 1.7.10 не закрывает поток; write-пункт закрывал `fos` только в happy-path —
+   при исключении поток терялся. **Решение:** try/finally-блоки с обязательным `close()`
+   для `FileInputStream` и `FileOutputStream`.
+
+3. **Resource leak в `WeatherUtilConfig.java`** (`nbtWriteNBTToDisk`, `nbtReadNBTFromDisk`).
+   Та же схема: незакрытые потоки на чтение/запись конфига EZ GUI.
+   **Решение:** try/finally-блоки, как в п. 2.
+
+**Проверено и признано безопасным (решений не требует):**
+- Все `@EventHandler` (только в вендированном `extendedrenderer/ExtendedRenderer.java`,
+  корректные аргументы-события) и `@SubscribeEvent` (корректные типы) — предупреждений не дают.
+- Удаления из списков в циклах (`StormObject`, `VolcanoObject`) — индексные циклы,
+  CME невозможны; пропуски элементов — неэффективность, не краш.
+- Деление на ноль: `getWeight` ≥ 0.5F; SceneEnhancer использует гарды `+ 0.001F`.
+- `canPushEntity`/`applyWindForce`: все активные вызыватели внутри `tryWind` с гардом
+  менеджера; вызовы в `WeatherUtilParticle` — мёртвый комментарный код (не трогать).
+- `CommandWeather2` (проверка длины args + try/catch), `EventHandlerPacket` (try/catch,
+  гард weatherManager), `TileEntityWeatherForecastRenderer` (null-гарды), `ItemTornadoSensor`
+  (гарды + кулдаун), `WeatherManagerServer` (гарды Math.max на config-шансы), `EntityMovingBlock`
+  (гарды rarity ≥ 0), `TileEntityWeatherDeflector` (гард `wm != null`).
+- `Integer.parseInt` в `WeatherUtilConfig.processLists` парсит теги NBT, которые мод
+  пишет сам (внутренние данные, не пользовательский ввод) — не баг.
