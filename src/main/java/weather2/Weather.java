@@ -16,8 +16,6 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLInterModComms;
-import cpw.mods.fml.common.event.FMLInterModComms.IMCMessage;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
@@ -114,17 +112,6 @@ public class Weather {
     	}
     }
 
-	/**
-	 * Triggered when communicating with other mods
-	 * @param event
-	 */
-    @EventHandler
-    public void handleIMCMessages(IMCMessage event) {
-
-    	
-    	
-    }
-	
 	public static void dbg(Object obj) {
 		if (ConfigMisc.consoleDebug) {
 			System.out.println(obj);
